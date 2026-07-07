@@ -4,10 +4,12 @@ import { Bell, CheckCircle2, UserCircle, FileText, MessageCircle, Info } from 'l
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import ApplicationModal from './ApplicationModal';
 
 const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedApplicationId, setSelectedApplicationId] = useState(null);
 
   useEffect(() => {
     fetchNotifications();
@@ -57,6 +59,7 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
       case 'profile_update': return <UserCircle className="w-5 h-5 text-blue-400" />;
       case 'assignment': return <FileText className="w-5 h-5 text-green-400" />;
       case 'chat': return <MessageCircle className="w-5 h-5 text-purple-400" />;
+      case 'student_application': return <FileText className="w-5 h-5 text-amber-400" />;
       default: return <Info className="w-5 h-5 text-slate-400" />;
     }
   };
@@ -103,7 +106,13 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className={`p-4 rounded-xl border flex gap-4 transition-colors ${
+                onClick={() => {
+                  if (notif.type === 'student_application') {
+                    setSelectedApplicationId(notif.referenceId);
+                    if (!notif.isRead) handleMarkAsRead(notif._id);
+                  }
+                }}
+                className={`p-4 rounded-xl border flex gap-4 transition-colors ${notif.type === 'student_application' ? 'cursor-pointer hover:bg-slate-800' : ''} ${
                   notif.isRead 
                     ? 'bg-slate-900/40 border-white/5 opacity-70' 
                     : 'bg-slate-800/80 border-primary-500/30 shadow-[0_4px_20px_-5px_rgba(59,130,246,0.2)]'
@@ -135,6 +144,18 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
             ))}
           </AnimatePresence>
         </div>
+      )}
+      
+      {selectedApplicationId && (
+        <ApplicationModal 
+          applicationId={selectedApplicationId} 
+          onClose={() => setSelectedApplicationId(null)}
+          onActionComplete={(appId, status) => {
+            // Option to remove the notification or mark it differently
+            // We can just fetch notifications again
+            fetchNotifications();
+          }}
+        />
       )}
     </div>
   );

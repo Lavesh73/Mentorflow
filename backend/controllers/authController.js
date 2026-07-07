@@ -2,7 +2,11 @@ import { validationResult, body } from 'express-validator';
 import User from '../models/User.js';
 import Internship from '../models/Internship.js';
 import Notification from '../models/Notification.js';
+import StudentApplication from '../models/StudentApplication.js';
 import generateToken from '../utils/generateToken.js';
+import { OAuth2Client } from 'google-auth-library';
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 /**
  * Validation rules for registration
@@ -63,7 +67,7 @@ export const register = async (req, res) => {
       });
     }
 
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, adminKey, ...proformaFields } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -74,9 +78,59 @@ export const register = async (req, res) => {
       });
     }
 
-    // Create new user — only allow student/mentor roles at registration
-    const allowedRoles = ['student', 'mentor'];
-    const userRole = allowedRoles.includes(role) ? role : 'student';
+    if (role === 'student') {
+      // Check if application already exists
+      const existingApplication = await StudentApplication.findOne({ email, status: 'pending' });
+      if (existingApplication) {
+        return res.status(409).json({
+          success: false,
+          message: 'An application with this email is already pending approval',
+        });
+      }
+
+      // Create student application
+      const application = await StudentApplication.create({
+        name,
+        email,
+        password,
+        ...proformaFields
+      });
+
+      // Notify all admins
+      const admins = await User.find({ role: 'admin' });
+      const notifications = admins.map(admin => ({
+        recipient: admin._id,
+        type: 'student_application',
+        message: `New student application received from ${name}`,
+        referenceId: application._id,
+        referenceModel: 'StudentApplication'
+      }));
+      if (notifications.length > 0) {
+        await Notification.insertMany(notifications);
+      }
+
+      return res.status(201).json({
+        success: true,
+        message: 'Application submitted successfully. Please wait for admin approval.',
+        data: null
+      });
+    }
+
+    // Determine role — admin requires secret key
+    let userRole = 'mentor'; // changed default to mentor, student is handled above
+    const allowedRoles = ['mentor'];
+    if (role === 'admin') {
+      const adminSecret = process.env.ADMIN_SECRET_KEY;
+      if (!adminKey || adminKey !== adminSecret) {
+        return res.status(403).json({
+          success: false,
+          message: 'Invalid admin secret key',
+        });
+      }
+      userRole = 'admin';
+    } else if (allowedRoles.includes(role)) {
+      userRole = role;
+    }
 
     const user = await User.create({
       name,
@@ -109,6 +163,7 @@ export const register = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error — unable to create account',
+      error: error.message
     });
   }
 };
@@ -179,6 +234,73 @@ export const login = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error — unable to login',
+    });
+  }
+};
+
+/**
+ * @desc    Login with Google
+ * @route   POST /api/auth/google
+ * @access  Public
+ */
+export const googleLogin = async (req, res) => {
+  try {
+    const { access_token } = req.body;
+    if (!access_token) {
+      return res.status(400).json({ success: false, message: 'Google access token is required' });
+    }
+
+    // Fetch user info from Google using the access token
+    const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${access_token}` },
+    });
+    
+    if (!userInfoResponse.ok) {
+      throw new Error('Failed to fetch user info from Google');
+    }
+
+    const payload = await userInfoResponse.json();
+    const { email, name, picture } = payload;
+
+    // Check if user exists
+    let user = await User.findOne({ email: email.toLowerCase() });
+
+    if (!user) {
+      // Create a new user automatically with role 'student'
+      user = await User.create({
+        name,
+        email: email.toLowerCase(),
+        role: 'student',
+        authProvider: 'google',
+        profilePicture: picture,
+      });
+    }
+
+    // Generate JWT token
+    const token = generateToken(user._id, user.role);
+
+    res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      data: {
+        user: {
+          _id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          status: user.status,
+          profilePicture: user.profilePicture,
+          createdAt: user.createdAt,
+        },
+        token,
+      },
+    });
+  } catch (error) {
+    console.error('Google Login Error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'Server error — unable to login with Google',
+      error: error.message
     });
   }
 };

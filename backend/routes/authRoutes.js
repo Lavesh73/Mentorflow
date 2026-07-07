@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   register,
   login,
+  googleLogin,
   getProfile,
   registerValidation,
   loginValidation,
@@ -23,6 +24,11 @@ router.post('/register', registerValidation, register);
 // @desc    Login user & get token
 // @access  Public
 router.post('/login', loginValidation, login);
+
+// @route   POST /api/auth/google
+// @desc    Login user with Google
+// @access  Public
+router.post('/google', googleLogin);
 
 // @route   GET /api/auth/profile
 // @desc    Get current user's profile

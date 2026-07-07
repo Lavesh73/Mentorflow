@@ -9,6 +9,22 @@
   border: 5px solid rgb(255, 255, 255);
   box-shadow: rgba(133, 189, 215, 0.8784313725) 0px 30px 30px -20px;
   margin: 20px auto;
+  transition: max-width 0.3s ease;
+}
+
+.auth-container.wide {
+  max-width: 650px;
+}
+
+.grid-2-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.grid-2-col .auth-input {
+  margin-top: 0;
 }
 
 .auth-heading {

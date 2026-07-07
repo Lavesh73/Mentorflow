@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiMenu, HiX, HiLogout, HiUser } from 'react-icons/hi';
+import { HiMenu, HiX, HiLogout, HiUser, HiSearch, HiSparkles } from 'react-icons/hi';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
@@ -10,7 +11,28 @@ const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [geminiLoading, setGeminiLoading] = useState(false);
+  const [geminiResult, setGeminiResult] = useState('');
   const location = useLocation();
+
+  const handleGeminiSearch = async (e) => {
+    if (e.key === 'Enter' && searchQuery.trim()) {
+      setGeminiLoading(true);
+      setGeminiResult('');
+      try {
+        const response = await api.post('/gemini/ask', { prompt: searchQuery });
+        setGeminiResult(response.data.data);
+      } catch (error) {
+        console.error('Gemini error:', error);
+        const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Sorry, I encountered an error processing your request.';
+        setGeminiResult(errorMessage);
+      } finally {
+        setGeminiLoading(false);
+      }
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -38,15 +60,59 @@ const Navbar = () => {
           <div className="hidden md:flex items-center gap-1">
             {isAuthenticated ? (
               <>
-                <Link
-                  to="/"
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
-                    ${isActive('/') ? 'bg-primary-500/15 text-primary-400' : 'text-slate-300 hover:text-white hover:bg-white/5'}`}
-                >
-                  Dashboard
-                </Link>
+                {/* Gemini Search Bar */}
+                <div className="relative flex items-center justify-end mr-4">
+                  <motion.div
+                    initial={false}
+                    animate={{ 
+                      width: isSearchExpanded ? 240 : 36,
+                      backgroundColor: isSearchExpanded ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+                    }}
+                    className="flex items-center overflow-hidden rounded-full border border-transparent transition-colors duration-200"
+                    style={{ borderColor: isSearchExpanded ? 'rgba(255,255,255,0.2)' : 'transparent' }}
+                  >
+                    <button 
+                      onClick={() => setIsSearchExpanded(true)}
+                      className="p-2 text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                      title="Ask Gemini"
+                    >
+                      <HiSearch className="w-5 h-5" />
+                    </button>
+                    <motion.input
+                      animate={{ opacity: isSearchExpanded ? 1 : 0 }}
+                      placeholder="Ask Google Gemini..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={handleGeminiSearch}
+                      onBlur={() => { if (!searchQuery && !geminiResult && !geminiLoading) setIsSearchExpanded(false); }}
+                      className="bg-transparent text-sm text-white placeholder-slate-400 outline-none w-full pr-3 py-1"
+                      style={{ pointerEvents: isSearchExpanded ? 'auto' : 'none' }}
+                    />
+                  </motion.div>
 
-                {/* Profile dropdown */}
+                  {/* Gemini Result Dropdown */}
+                  <AnimatePresence>
+                    {(geminiLoading || geminiResult) && isSearchExpanded && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        className="absolute top-full right-0 mt-3 w-80 max-h-96 overflow-y-auto rounded-xl glass-strong shadow-2xl shadow-black/50 p-4 border border-white/10 z-50"
+                      >
+                        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/10">
+                          <HiSparkles className="w-5 h-5 text-primary-400" />
+                          <span className="text-sm font-semibold text-white">Gemini AI</span>
+                          {geminiLoading && (
+                            <span className="ml-auto w-4 h-4 border-2 border-primary-500/30 border-t-primary-500 rounded-full animate-spin"></span>
+                          )}
+                        </div>
+                        <div className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
+                          {geminiLoading ? 'Thinking...' : geminiResult}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>                {/* Profile dropdown */}
                 <div className="relative ml-3">
                   <button
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
@@ -155,13 +221,41 @@ const Navbar = () => {
                       <p className="text-xs text-slate-400">{user?.email}</p>
                     </div>
                   </div>
-                  <Link
-                    to="/"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
-                  >
-                    Dashboard
-                  </Link>
+                  <div className="px-3 py-2">
+                    <div className="flex items-center bg-white/10 rounded-lg px-3 py-2 border border-white/10">
+                      <HiSearch className="w-5 h-5 text-slate-400 shrink-0" />
+                      <input
+                        type="text"
+                        placeholder="Ask Google Gemini..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={handleGeminiSearch}
+                        className="bg-transparent text-sm text-white placeholder-slate-400 outline-none w-full ml-2"
+                      />
+                    </div>
+                    
+                    <AnimatePresence>
+                      {(geminiLoading || geminiResult) && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-2 p-3 bg-white/5 rounded-lg border border-white/10 text-sm text-slate-300 whitespace-pre-wrap">
+                            <div className="flex items-center gap-2 mb-2">
+                              <HiSparkles className="w-4 h-4 text-primary-400" />
+                              <span className="font-semibold text-white">Gemini AI</span>
+                              {geminiLoading && (
+                                <span className="ml-auto w-3 h-3 border-2 border-primary-500/30 border-t-primary-500 rounded-full animate-spin"></span>
+                              )}
+                            </div>
+                            {geminiLoading ? 'Thinking...' : geminiResult}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                   <button
                     onClick={handleLogout}
                     className="w-full text-left px-3 py-2 rounded-lg text-sm text-danger-500 hover:bg-danger-500/10 transition-colors cursor-pointer"

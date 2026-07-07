@@ -17,8 +17,11 @@ const Home = () => {
   if (user?.role === 'student') {
     return <Navigate to="/student" replace />;
   }
+  if (user?.role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
 
-  // Fallback for admin or unknown roles
+  // Fallback for unknown roles
   return <Navigate to="/login" replace />;
 };
 

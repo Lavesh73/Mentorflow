@@ -60,7 +60,23 @@ const seed = async () => {
       console.log('ℹ️  Internship already exists');
     }
 
+    // Create admin
+    let admin = await User.findOne({ email: 'admin@mentorflow.com' });
+    if (!admin) {
+      admin = await User.create({
+        name: 'ADMIN',
+        email: 'admin@mentorflow.com',
+        password: '123456',
+        role: 'admin',
+        status: 'active',
+      });
+      console.log('✅ Admin created: ADMIN (admin@mentorflow.com)');
+    } else {
+      console.log('ℹ️  Admin already exists: ADMIN');
+    }
+
     console.log('\n🎉 Seed complete!\n');
+    console.log('Admin login:   admin@mentorflow.com / 123456');
     console.log('Mentor login:  lavesh@mentorflow.com / 123456');
     console.log('Student login: teststudent1@mentorflow.com / 123456\n');
 

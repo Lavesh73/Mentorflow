@@ -11,6 +11,8 @@ import assignmentRoutes from './routes/assignmentRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import recordRoutes from './routes/recordRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import geminiRoutes from './routes/geminiRoutes.js';
 
 // ES module __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -81,6 +83,12 @@ app.use('/api/records', recordRoutes);
 
 // Notification routes
 app.use('/api/notifications', notificationRoutes);
+
+// Admin routes
+app.use('/api/admin', adminRoutes);
+
+// Gemini routes
+app.use('/api/gemini', geminiRoutes);
 
 // ---------------------
 // Error Handling

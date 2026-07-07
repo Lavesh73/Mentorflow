@@ -50,8 +50,12 @@ export const AuthProvider = ({ children }) => {
   /**
    * Register a new user.
    */
-  const signup = useCallback(async (name, email, password, role = 'student') => {
-    const response = await api.post('/auth/register', { name, email, password, role });
+  const signup = useCallback(async (name, email, password, role = 'student', adminKey = '') => {
+    const payload = { name, email, password, role };
+    if (role === 'admin' && adminKey) {
+      payload.adminKey = adminKey;
+    }
+    const response = await api.post('/auth/register', payload);
     const { user: userData, token: newToken } = response.data.data;
 
     // Persist state
@@ -89,11 +93,28 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('mentorflow_user');
   }, []);
 
+  /**
+   * Login with Google access token.
+   */
+  const loginWithGoogle = useCallback(async (access_token) => {
+    const response = await api.post('/auth/google', { access_token });
+    const { user: userData, token: newToken } = response.data.data;
+
+    // Persist state
+    setUser(userData);
+    setToken(newToken);
+    localStorage.setItem('mentorflow_token', newToken);
+    localStorage.setItem('mentorflow_user', JSON.stringify(userData));
+
+    return response.data;
+  }, []);
+
   const value = {
     user,
     token,
     loading,
     login,
+    loginWithGoogle,
     signup,
     logout,
     isAuthenticated: !!user && !!token,

@@ -13,12 +13,18 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['profile_update', 'system', 'assignment', 'chat'],
+      enum: ['profile_update', 'system', 'assignment', 'chat', 'student_application'],
       default: 'system',
     },
     message: {
       type: String,
       required: true,
+    },
+    referenceId: {
+      type: mongoose.Schema.Types.ObjectId,
+    },
+    referenceModel: {
+      type: String,
     },
     isRead: {
       type: Boolean,
