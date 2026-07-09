@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -8,6 +8,8 @@ import FileUpload from '../components/FileUpload';
 import Dock from '../components/Dock';
 import DailyRecordTab from '../components/DailyRecordTab';
 import NotificationsTab from '../components/NotificationsTab';
+import StudentAnalytics from '../components/StudentAnalytics';
+import { LightRays } from '../components/ui/light-rays';
 import './dashboard.css';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -54,13 +56,11 @@ const StudentDashboard = () => {
   useEffect(() => {
     fetchInternships();
 
-    // Check for hash to set initial tab (used when navigating from profile via Dock)
     if (window.location.hash) {
       const hashTab = window.location.hash.substring(1);
       const validTabs = ['internship', 'records', 'assignments', 'chat', 'notices'];
       if (validTabs.includes(hashTab)) {
         setActiveTab(hashTab);
-        // Clean up hash
         window.history.replaceState(null, '', window.location.pathname);
       }
     }
@@ -98,247 +98,267 @@ const StudentDashboard = () => {
   const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
 
   return (
-    <div className="dashboard">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="dashboard-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+    <div className="dashboard relative min-h-screen">
+      {/* Subtle background rays for premium feel */}
+      <div className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-30 mix-blend-screen dark:mix-blend-plus-lighter z-0">
+        <LightRays />
+      </div>
+
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 pb-32">
+        {/* Header */}
+        <div className="dashboard-header flex justify-between items-start flex-wrap gap-3 mb-6 bg-white/50 dark:bg-slate-900/30 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/10 shadow-sm">
           <div>
-            <h1>Student Dashboard</h1>
-            <p>Welcome, {user?.name} — track your internship and assignments</p>
+            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
+              Student Dashboard
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome, {user?.name} — track your internship and assignments</p>
           </div>
-          <button className="btn btn-danger btn-sm" onClick={logout}>Logout</button>
+          <button className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-500/25 transition-all" onClick={logout}>
+            Logout
+          </button>
         </div>
 
-        {/* ===== INTERNSHIP TAB ===== */}
-        {activeTab === 'internship' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {loading ? (
-              <div className="empty-state"><p>Loading...</p></div>
-            ) : internships.length === 0 ? (
-              <div className="empty-state">
-                <div style={{ fontSize: '48px' }}>🎓</div>
-                <p>You have not been assigned to any internship yet.</p>
-                <p style={{ fontSize: '13px', marginTop: '4px' }}>Your mentor will assign you when ready.</p>
-              </div>
-            ) : (
-              <div className="cards-grid">
-                {internships.map((intern) => (
-                  <div
-                    key={intern._id}
-                    className="glass-card student-card"
-                    style={{ cursor: 'pointer', border: selectedInternship?._id === intern._id ? '1px solid #8b5cf6' : undefined }}
-                    onClick={() => setSelectedInternship(intern)}
-                  >
-                    <div className="student-card-header">
-                      <div className="student-avatar overflow-hidden" style={{ background: 'linear-gradient(135deg, #3b82f6, #06b6d4)' }}>
-                        {intern.mentor?.profilePicture ? (
-                          <img src={`${API_BASE}${intern.mentor.profilePicture}`} alt="Avatar" className="w-full h-full object-cover" />
-                        ) : (
-                          intern.mentor?.name?.charAt(0).toUpperCase()
-                        )}
-                      </div>
-                      <div className="student-info">
-                        <h3>Mentor: {intern.mentor?.name}</h3>
-                        <p>{intern.mentor?.email}</p>
-                      </div>
-                    </div>
-                    <div style={{ fontSize: '16px', color: '#fff', fontWeight: 600 }}>
-                      {intern.title}
-                    </div>
-                    {intern.description && (
-                      <p style={{ fontSize: '13px', color: '#94a3b8', margin: 0 }}>{intern.description}</p>
-                    )}
-                    <div className="student-meta">
-                      <span className={`meta-tag ${intern.status}`}>{intern.status}</span>
-                      <span className="meta-tag date">
-                        {formatDate(intern.startDate)} — {formatDate(intern.endDate)}
-                      </span>
-                      <span className="meta-tag date">{intern.durationDays} days</span>
+        <div className="bg-white/30 dark:bg-slate-900/20 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/5 shadow-xl min-h-[500px]">
+          <AnimatePresence mode="wait">
+            {/* ===== INTERNSHIP TAB ===== */}
+            {activeTab === 'internship' && (
+              <motion.div key="internship" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                <h2 className="text-slate-900 dark:text-white text-lg font-bold mb-6">Your Internships</h2>
+                
+                {loading ? (
+                  <div className="empty-state">
+                    <div className="animate-pulse flex flex-col items-center gap-4">
+                      <div className="w-12 h-12 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+                      <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div>
+                      <p className="text-slate-400">Loading internships...</p>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* ===== ASSIGNMENTS TAB ===== */}
-        {activeTab === 'assignments' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {internships.length > 1 && (
-              <div className="select-panel">
-                <label>Select Internship</label>
-                <select
-                  value={selectedInternship?._id || ''}
-                  onChange={(e) => {
-                    const found = internships.find((i) => i._id === e.target.value);
-                    setSelectedInternship(found || null);
-                  }}
-                >
-                  {internships.map((i) => (
-                    <option key={i._id} value={i._id}>
-                      {i.title} — Mentor: {i.mentor?.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {!selectedInternship ? (
-              <div className="empty-state">
-                <p>No internship selected</p>
-              </div>
-            ) : assignments.length === 0 ? (
-              <div className="empty-state">
-                <div style={{ fontSize: '48px' }}>📝</div>
-                <p>No assignments yet. Your mentor will assign tasks soon.</p>
-              </div>
-            ) : (
-              <div className="cards-grid">
-                {assignments.map((a) => (
-                  <div key={a._id} className="glass-card assignment-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <h4>{a.title}</h4>
-                      <span className={`meta-tag ${a.status}`}>{a.status}</span>
-                    </div>
-                    {a.description && <p>{a.description}</p>}
-                    {a.dueDate && (
-                      <p style={{ fontSize: '12px', color: '#fbbf24' }}>Due: {formatDate(a.dueDate)}</p>
-                    )}
-                    <p style={{ fontSize: '11px', color: '#64748b' }}>
-                      From: {a.createdBy?.name} • {formatDate(a.createdAt)}
-                    </p>
-                    {a.files && a.files.length > 0 && (
-                      <div className="assignment-files">
-                        {a.files.map((f, i) => (
-                          <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="assignment-file-link">
-                            📎 {f.originalName}
-                          </a>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Submission status */}
-                    {a.submission && a.submission.submittedAt ? (
-                      <div style={{ marginTop: '8px', padding: '10px', background: 'rgba(34,197,94,0.1)', borderRadius: '10px' }}>
-                        <p style={{ fontSize: '12px', fontWeight: 600, color: '#4ade80', margin: '0 0 4px' }}>✅ Submitted</p>
-                        {a.submission.text && <p style={{ fontSize: '13px', margin: '4px 0' }}>{a.submission.text}</p>}
-                        {a.submission.files && a.submission.files.length > 0 && (
-                          <div className="assignment-files">
-                            {a.submission.files.map((f, i) => (
-                              <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="assignment-file-link">
-                                📎 {f.originalName}
-                              </a>
-                            ))}
+                ) : internships.length === 0 ? (
+                  <div className="empty-state">
+                    <div className="text-5xl mb-2">🎓</div>
+                    <p>You have not been assigned to any internship yet.</p>
+                    <p className="text-sm text-slate-500 mt-2">Your mentor will assign you when ready.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {internships.map((intern) => (
+                      <motion.div
+                        key={intern._id}
+                        className={`bg-white dark:bg-slate-800/50 rounded-2xl border p-5 transition-all shadow-sm group cursor-pointer ${selectedInternship?._id === intern._id ? 'border-primary-500 shadow-primary-500/10' : 'border-slate-200 dark:border-white/10 hover:border-primary-500/30'}`}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => setSelectedInternship(intern)}
+                      >
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 text-blue-600 dark:text-cyan-400 font-bold flex items-center justify-center border border-blue-500/20">
+                            {intern.mentor?.profilePicture ? (
+                              <img src={`${API_BASE}${intern.mentor.profilePicture}`} alt="Avatar" className="w-full h-full object-cover rounded-xl" />
+                            ) : (
+                              intern.mentor?.name?.charAt(0).toUpperCase()
+                            )}
                           </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="student-card-actions">
-                        <button
-                          className="btn btn-primary btn-sm"
-                          onClick={() => {
-                            setShowSubmitModal(a);
-                            setSubmissionText('');
-                            setSubmissionFiles([]);
-                          }}
-                        >
-                          📤 Submit Work
-                        </button>
-                      </div>
-                    )}
+                          <div>
+                            <h3 className="text-slate-900 dark:text-white font-semibold m-0">{intern.mentor?.name}</h3>
+                            <p className="text-slate-500 dark:text-slate-400 text-xs m-0">Mentor</p>
+                          </div>
+                        </div>
+                        
+                        <div className="mb-4">
+                          <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-1">{intern.title}</h4>
+                          {intern.description && <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">{intern.description}</p>}
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <span className={`meta-tag ${intern.status}`}>{intern.status}</span>
+                          <span className="meta-tag date">{intern.durationDays} days</span>
+                        </div>
+
+                        <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-100 dark:border-white/10">
+                          <span>{formatDate(intern.startDate)}</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400">to</span>
+                          <span>{formatDate(intern.endDate)}</span>
+                        </div>
+                      </motion.div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* ===== CHAT TAB ===== */}
-        {activeTab === 'chat' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {internships.length > 1 && (
-              <div className="select-panel">
-                <label>Select Internship</label>
-                <select
-                  value={selectedInternship?._id || ''}
-                  onChange={(e) => {
-                    const found = internships.find((i) => i._id === e.target.value);
-                    setSelectedInternship(found || null);
-                  }}
-                >
-                  {internships.map((i) => (
-                    <option key={i._id} value={i._id}>
-                      {i.title} — Mentor: {i.mentor?.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                )}
+                
+                {selectedInternship && (
+                  <div className="mt-8 pt-8 border-t border-slate-200 dark:border-white/10">
+                    <StudentAnalytics internship={selectedInternship} />
+                  </div>
+                )}
+              </motion.div>
             )}
 
-            {selectedInternship ? (
-              <>
-                <h2 style={{ color: '#fff', fontSize: '18px', margin: '0 0 16px' }}>
-                  💬 Chat with {selectedInternship.mentor?.name}
-                </h2>
-                <ChatPanel internshipId={selectedInternship._id} />
-              </>
-            ) : (
-              <div className="empty-state">
-                <div style={{ fontSize: '48px' }}>💬</div>
-                <p>No internship assigned yet</p>
-              </div>
-            )}
-          </motion.div>
-        )}
-        {/* ===== RECORDS TAB ===== */}
-        {activeTab === 'records' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <h2 style={{ color: '#fff', fontSize: '18px', marginBottom: '16px' }}>Daily Records</h2>
-            <DailyRecordTab internships={internships} role="student" />
-          </motion.div>
-        )}
+            {/* ===== ASSIGNMENTS TAB ===== */}
+            {activeTab === 'assignments' && (
+              <motion.div key="assignments" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {internships.length > 1 && (
+                  <div className="mb-6 bg-white dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-white/10">
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Select Internship to view Assignments</label>
+                    <select
+                      className="w-full max-w-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      value={selectedInternship?._id || ''}
+                      onChange={(e) => {
+                        const found = internships.find((i) => i._id === e.target.value);
+                        setSelectedInternship(found || null);
+                      }}
+                    >
+                      {internships.map((i) => (
+                        <option key={i._id} value={i._id}>{i.title} — Mentor: {i.mentor?.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
-        {/* ===== NOTICES TAB ===== */}
-        {activeTab === 'notices' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <NotificationsTab />
-          </motion.div>
-        )}
+                {!selectedInternship ? (
+                  <div className="empty-state">
+                    <p>No internship selected</p>
+                  </div>
+                ) : assignments.length === 0 ? (
+                  <div className="empty-state">
+                    <div className="text-5xl mb-2">📝</div>
+                    <p>No assignments yet. Your mentor will assign tasks soon.</p>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-4">
+                    {assignments.map((a) => (
+                      <div key={a._id} className="bg-white dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex flex-col md:flex-row justify-between gap-4 shadow-sm">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h4 className="text-slate-900 dark:text-white font-bold text-lg m-0">{a.title}</h4>
+                            <span className={`meta-tag ${a.status}`}>{a.status}</span>
+                          </div>
+                          <p className="text-slate-600 dark:text-slate-300 text-sm mb-4 whitespace-pre-wrap">{a.description}</p>
+                          
+                          <div className="flex flex-wrap gap-4 text-xs text-slate-500 mb-4">
+                            {a.dueDate && <span>📅 Due: {formatDate(a.dueDate)}</span>}
+                            {a.submittedAt && <span className="text-green-600 dark:text-green-400">✓ Submitted: {formatDate(a.submittedAt)}</span>}
+                          </div>
+                          
+                          {a.files?.length > 0 && (
+                            <div className="pt-3 border-t border-slate-100 dark:border-white/10">
+                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Reference Files:</p>
+                              <div className="flex flex-wrap gap-2">
+                                {a.files.map((f, i) => (
+                                  <a key={i} href={`${API_BASE}${f}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-900 rounded-lg text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors border border-slate-200 dark:border-white/5" title={f.split('/').pop()}>
+                                    📎 {f.split('/').pop()}
+                                  </a>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col gap-2 min-w-[150px] justify-start md:items-end">
+                          {a.status === 'pending' || a.status === 'needs_revision' ? (
+                            <button className="w-full md:w-auto px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition-all text-sm" onClick={() => setShowSubmitModal(a)}>
+                              Submit Work
+                            </button>
+                          ) : null}
+                          
+                          {a.submissionFiles?.length > 0 && (
+                            <div className="w-full bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-white/5 mt-2">
+                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Your Submission:</p>
+                              {a.submissionFiles.map((f, i) => (
+                                <a key={i} href={`${API_BASE}${f}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-slate-600 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400 transition-colors mb-1 truncate">
+                                  📎 {f.split('/').pop()}
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* ===== RECORDS TAB ===== */}
+            {activeTab === 'records' && (
+              <motion.div key="records" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {!selectedInternship ? (
+                  <div className="empty-state">
+                    <p>Select an internship to view records.</p>
+                  </div>
+                ) : (
+                  <DailyRecordTab internship={selectedInternship} isMentor={false} />
+                )}
+              </motion.div>
+            )}
+
+            {/* ===== CHAT TAB ===== */}
+            {activeTab === 'chat' && (
+              <motion.div key="chat" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="h-[600px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm">
+                <ChatPanel user={user} />
+              </motion.div>
+            )}
+
+            {/* ===== NOTICES TAB ===== */}
+            {activeTab === 'notices' && (
+              <motion.div key="notices" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                <NotificationsTab />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </motion.div>
 
-      {/* ===== SUBMIT ASSIGNMENT MODAL ===== */}
-      {showSubmitModal && (
-        <div className="modal-overlay" onClick={() => setShowSubmitModal(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Submit Assignment</h2>
-            <p style={{ color: '#94a3b8', fontSize: '14px', margin: '0 0 16px' }}>
-              Submitting: <strong style={{ color: '#e2e8f0' }}>{showSubmitModal.title}</strong>
-            </p>
-            <form onSubmit={handleSubmitAssignment}>
-              <div className="modal-field">
-                <label>Your Response</label>
-                <textarea
-                  placeholder="Describe your work, notes, or comments..."
-                  value={submissionText}
-                  onChange={(e) => setSubmissionText(e.target.value)}
-                  rows={4}
-                />
-              </div>
-              <div className="modal-field">
-                <label>Upload Files (audio, video, PDF, images, etc.)</label>
-                <FileUpload files={submissionFiles} setFiles={setSubmissionFiles} />
-              </div>
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => setShowSubmitModal(null)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Submit</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Dock */}
+      <Dock
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        selectedInternship={selectedInternship}
+      />
 
-      {/* MacOS Dock Navigation */}
-      <Dock activeTab={activeTab} setActiveTab={setActiveTab} />
+      {/* Submit Assignment Modal */}
+      <AnimatePresence>
+        {showSubmitModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm" onClick={() => setShowSubmitModal(null)}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Submit Assignment</h2>
+              <p className="text-slate-500 mb-6 text-sm">Submitting for <span className="font-semibold text-slate-700 dark:text-slate-300">{showSubmitModal.title}</span></p>
+              
+              <form onSubmit={handleSubmitAssignment} className="flex flex-col gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Notes / Links (Optional)</label>
+                  <textarea
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all min-h-[100px] resize-y"
+                    value={submissionText}
+                    onChange={(e) => setSubmissionText(e.target.value)}
+                    placeholder="Add comments or links to your work..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Upload Work</label>
+                  <FileUpload
+                    onFilesChange={setSubmissionFiles}
+                    multiple={true}
+                    maxFiles={3}
+                    accept=".pdf,.doc,.docx,.txt,.zip,.png,.jpg,.jpeg"
+                  />
+                </div>
+                <div className="flex gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                  <button type="button" className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl transition-colors" onClick={() => setShowSubmitModal(null)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="flex-1 px-4 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition-all">
+                    Submit Work
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

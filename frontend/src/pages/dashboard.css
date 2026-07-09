@@ -17,13 +17,13 @@
 .dashboard-header h1 {
   font-size: 28px;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
   margin: 0 0 4px 0;
 }
 
 .dashboard-header p {
   font-size: 14px;
-  color: #94a3b8;
+  color: var(--text-muted);
   margin: 0;
 }
 
@@ -31,7 +31,7 @@
 .dashboard-tabs {
   display: flex;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--glass-color), 0.05);
   border-radius: 12px;
   padding: 4px;
   margin-bottom: 24px;
@@ -43,7 +43,7 @@
   padding: 10px 20px;
   border: none;
   background: transparent;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 500;
   border-radius: 8px;
@@ -54,8 +54,8 @@
 }
 
 .dashboard-tab:hover {
-  color: #e2e8f0;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  background: rgba(var(--glass-color), 0.05);
 }
 
 .dashboard-tab.active {
@@ -73,18 +73,18 @@
 
 /* Glass card */
 .glass-card {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--glass-color), 0.05);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--glass-color), 0.08);
   border-radius: 16px;
   padding: 20px;
   transition: all 0.2s;
 }
 
 .glass-card:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--glass-color), 0.08);
+  border-color: rgba(var(--glass-color), 0.12);
 }
 
 /* Student card */
@@ -124,7 +124,7 @@
 .student-info p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .student-meta {
@@ -148,7 +148,7 @@
 .meta-tag.submitted { background: rgba(139,92,246,0.15); color: #a78bfa; border-color: rgba(139,92,246,0.3); }
 .meta-tag.reviewed { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.3); }
 .meta-tag.in-progress { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
-.meta-tag.date { background: rgba(255,255,255,0.05); color: #cbd5e1; border-color: rgba(255,255,255,0.1); }
+.meta-tag.date { background: rgba(var(--glass-color), 0.05); color: #cbd5e1; border-color: rgba(var(--glass-color), 0.1); }
 
 .student-card-actions {
   display: flex;
@@ -188,13 +188,13 @@
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--glass-color), 0.08);
+  color: var(--text-secondary);
+  border: 1px solid rgba(var(--glass-color), 0.1);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--glass-color), 0.12);
 }
 
 .btn-danger {
@@ -226,8 +226,8 @@
 }
 
 .modal {
-  background: #1e293b;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-modal);
+  border: 1px solid rgba(var(--glass-color), 0.1);
   border-radius: 20px;
   padding: 28px;
   width: 100%;
@@ -251,7 +251,7 @@
   display: block;
   font-size: 13px;
   font-weight: 500;
-  color: #94a3b8;
+  color: var(--text-muted);
   margin-bottom: 6px;
 }
 
@@ -260,10 +260,10 @@
 .modal-field textarea {
   width: 100%;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--glass-color), 0.05);
+  border: 1px solid rgba(var(--glass-color), 0.1);
   border-radius: 10px;
-  color: #e2e8f0;
+  color: var(--text-secondary);
   font-size: 14px;
   font-family: inherit;
   box-sizing: border-box;
@@ -295,8 +295,8 @@
   flex-direction: column;
   height: calc(100vh - 220px);
   min-height: 400px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--glass-color), 0.03);
+  border: 1px solid rgba(var(--glass-color), 0.08);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -328,8 +328,8 @@
 
 .chat-message.received {
   align-self: flex-start;
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
+  background: rgba(var(--glass-color), 0.08);
+  color: var(--text-secondary);
   border-bottom-left-radius: 4px;
 }
 
@@ -359,7 +359,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--glass-color), 0.1);
   border-radius: 8px;
   color: #93c5fd;
   font-size: 12px;
@@ -368,25 +368,25 @@
 }
 
 .chat-file-link:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(var(--glass-color), 0.15);
 }
 
 .chat-input-area {
   display: flex;
   gap: 10px;
   padding: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(var(--glass-color), 0.08);
+  background: rgba(var(--glass-color), 0.03);
   align-items: flex-end;
 }
 
 .chat-input-area input[type="text"] {
   flex: 1;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--glass-color), 0.05);
+  border: 1px solid rgba(var(--glass-color), 0.1);
   border-radius: 10px;
-  color: #e2e8f0;
+  color: var(--text-secondary);
   font-size: 14px;
   font-family: inherit;
 }
@@ -398,10 +398,10 @@
 
 .chat-file-btn {
   padding: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--glass-color), 0.08);
+  border: 1px solid rgba(var(--glass-color), 0.1);
   border-radius: 10px;
-  color: #94a3b8;
+  color: var(--text-muted);
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -409,19 +409,19 @@
 }
 
 .chat-file-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #e2e8f0;
+  background: rgba(var(--glass-color), 0.12);
+  color: var(--text-secondary);
 }
 
 /* File upload area */
 .file-upload-area {
-  border: 2px dashed rgba(255, 255, 255, 0.15);
+  border: 2px dashed rgba(var(--glass-color), 0.15);
   border-radius: 12px;
   padding: 24px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(var(--glass-color), 0.02);
 }
 
 .file-upload-area:hover,
@@ -433,7 +433,7 @@
 .file-upload-area p {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .file-list {
@@ -448,10 +448,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--glass-color), 0.05);
   border-radius: 8px;
   font-size: 13px;
-  color: #e2e8f0;
+  color: var(--text-secondary);
 }
 
 .file-item-info {
@@ -468,7 +468,7 @@
 }
 
 .file-item-size {
-  color: #64748b;
+  color: var(--text-subtle);
   font-size: 11px;
   flex-shrink: 0;
 }
@@ -501,7 +501,7 @@
 .assignment-card p {
   margin: 0;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -516,7 +516,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--glass-color), 0.06);
   border-radius: 6px;
   color: #93c5fd;
   font-size: 12px;
@@ -525,14 +525,14 @@
 }
 
 .assignment-file-link:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--glass-color), 0.1);
 }
 
 /* Empty state */
 .empty-state {
   text-align: center;
   padding: 48px 24px;
-  color: #64748b;
+  color: var(--text-subtle);
 }
 
 .empty-state p {
@@ -544,7 +544,7 @@
 .role-toggle {
   display: flex;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--glass-color), 0.08);
   border-radius: 20px;
   padding: 4px;
   margin-top: 15px;
@@ -561,7 +561,7 @@
   transition: all 0.2s;
   font-family: inherit;
   background: transparent;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .role-toggle button.active {
@@ -579,17 +579,17 @@
   display: block;
   font-size: 13px;
   font-weight: 500;
-  color: #94a3b8;
+  color: var(--text-muted);
   margin-bottom: 8px;
 }
 
 .select-panel select {
   width: 100%;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--glass-color), 0.05);
+  border: 1px solid rgba(var(--glass-color), 0.1);
   border-radius: 10px;
-  color: #e2e8f0;
+  color: var(--text-secondary);
   font-size: 14px;
   font-family: inherit;
 }

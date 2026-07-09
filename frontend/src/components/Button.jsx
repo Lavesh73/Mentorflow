@@ -21,11 +21,11 @@ const Button = ({
     primary:
       'gradient-primary text-white shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 hover:brightness-110 active:brightness-95',
     secondary:
-      'glass text-slate-200 hover:bg-white/10 active:bg-white/5',
+      'glass text-slate-800 dark:text-slate-200 hover:bg-slate-900/10 dark:bg-white/10 active:bg-slate-900/5 dark:bg-white/5',
     outline:
       'border border-primary-500/50 text-primary-400 hover:bg-primary-500/10 active:bg-primary-500/5',
     ghost:
-      'text-slate-300 hover:bg-white/5 hover:text-white active:bg-white/3',
+      'text-slate-700 dark:text-slate-300 hover:bg-slate-900/5 dark:bg-white/5 hover:text-white active:bg-slate-900/3 dark:bg-white/3',
     danger:
       'bg-danger-500 text-white hover:bg-red-600 shadow-lg shadow-red-500/25',
   };

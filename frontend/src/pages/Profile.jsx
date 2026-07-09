@@ -102,7 +102,7 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-950">
+      <div className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
       </div>
     );
@@ -114,7 +114,7 @@ const Profile = () => {
         <div className="glass-card p-8 text-center max-w-md w-full">
           <div className="text-4xl mb-4">😕</div>
           <h2 className="text-xl font-bold text-white mb-2">Profile Not Found</h2>
-          <p className="text-slate-400 mb-6">{error || "The requested user profile doesn't exist."}</p>
+          <p className="text-slate-600 dark:text-slate-400 mb-6">{error || "The requested user profile doesn't exist."}</p>
           <button className="btn btn-primary" onClick={() => navigate(-1)}>
             Go Back
           </button>
@@ -179,7 +179,7 @@ const Profile = () => {
                 <h1 className="text-3xl font-bold text-white">{profileUser.name}</h1>
                 <p className="text-primary-400 mt-1">{profileUser.email}</p>
                 <div className="flex gap-2 mt-3">
-                  <span className="px-3 py-1 bg-slate-800/80 rounded-full text-xs font-medium border border-white/5 capitalize">
+                  <span className="px-3 py-1 bg-slate-900/80 dark:bg-white/80 dark:bg-slate-800/80 rounded-full text-xs font-medium border border-slate-900/5 dark:border-white/5 capitalize">
                     {profileUser.role}
                   </span>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium border capitalize ${
@@ -192,16 +192,16 @@ const Profile = () => {
               </div>
             </div>
 
-            <div className="mt-10 border-t border-white/10 pt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="mt-10 border-t border-slate-900/10 dark:border-white/10 pt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
                 <h3 className="text-lg font-semibold text-white mb-4">About</h3>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-xs text-slate-400 uppercase tracking-wider">Account Status</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Account Status</p>
                     <p className="text-white capitalize">{profileUser.status}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400 uppercase tracking-wider">Member Since</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Member Since</p>
                     <p className="text-white">{joinDate}</p>
                   </div>
                 </div>
@@ -209,9 +209,9 @@ const Profile = () => {
 
               <div>
                 {isOwnProfile && (
-                  <div className="bg-white/5 rounded-xl p-5 border border-white/10">
+                  <div className="bg-slate-900/5 dark:bg-white/5 rounded-xl p-5 border border-slate-900/10 dark:border-white/10">
                     <h3 className="text-sm font-semibold text-white mb-2">Account Settings</h3>
-                    <p className="text-xs text-slate-400 mb-4">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
                       Manage your personal information and preferences.
                     </p>
                     <button 
@@ -241,7 +241,7 @@ const Profile = () => {
           >
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-bold">Edit Profile</h2>
-              <button className="text-slate-400 hover:text-white" onClick={() => setShowEditModal(false)}>
+              <button className="text-slate-600 dark:text-slate-400 hover:text-white" onClick={() => setShowEditModal(false)}>
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -249,7 +249,7 @@ const Profile = () => {
             <form onSubmit={handleEditProfile}>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1">Name</label>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Name</label>
                   <input 
                     className="input w-full" 
                     value={editForm.name} 
@@ -258,7 +258,7 @@ const Profile = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1">Email</label>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email</label>
                   <input 
                     type="email" 
                     className="input w-full" 
@@ -267,10 +267,10 @@ const Profile = () => {
                     required 
                   />
                 </div>
-                <hr className="border-white/10 my-4" />
-                <p className="text-xs text-slate-400 mb-2">Leave passwords blank if you don't want to change them.</p>
+                <hr className="border-slate-900/10 dark:border-white/10 my-4" />
+                <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">Leave passwords blank if you don't want to change them.</p>
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1">Current Password</label>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
                   <input 
                     type="password" 
                     className="input w-full" 
@@ -279,7 +279,7 @@ const Profile = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1">New Password</label>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">New Password</label>
                   <input 
                     type="password" 
                     className="input w-full" 

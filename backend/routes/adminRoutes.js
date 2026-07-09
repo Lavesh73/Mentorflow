@@ -6,6 +6,7 @@ import {
   removeStudent,
   getApplications,
   updateApplicationStatus,
+  getAdminAnalytics,
 } from '../controllers/adminController.js';
 import { protect, authorize } from '../middleware/authMiddleware.js';
 
@@ -44,5 +45,10 @@ router.get('/applications', getApplications);
 // @desc    Approve or reject a student application
 // @access  Private (Admin)
 router.put('/applications/:id/status', updateApplicationStatus);
+
+// @route   GET /api/admin/analytics
+// @desc    Get platform analytics for admin dashboard
+// @access  Private (Admin)
+router.get('/analytics', getAdminAnalytics);
 
 export default router;

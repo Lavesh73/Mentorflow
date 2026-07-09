@@ -60,7 +60,7 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
       case 'assignment': return <FileText className="w-5 h-5 text-green-400" />;
       case 'chat': return <MessageCircle className="w-5 h-5 text-purple-400" />;
       case 'student_application': return <FileText className="w-5 h-5 text-amber-400" />;
-      default: return <Info className="w-5 h-5 text-slate-400" />;
+      default: return <Info className="w-5 h-5 text-slate-600 dark:text-slate-400" />;
     }
   };
 
@@ -75,7 +75,7 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
   };
 
   if (loading) {
-    return <div className="text-center py-10 text-slate-400">Loading notifications...</div>;
+    return <div className="text-center py-10 text-slate-600 dark:text-slate-400">Loading notifications...</div>;
   }
 
   return (
@@ -112,10 +112,10 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
                     if (!notif.isRead) handleMarkAsRead(notif._id);
                   }
                 }}
-                className={`p-4 rounded-xl border flex gap-4 transition-colors ${notif.type === 'student_application' ? 'cursor-pointer hover:bg-slate-800' : ''} ${
+                className={`p-4 rounded-xl border flex gap-4 transition-colors ${notif.type === 'student_application' ? 'cursor-pointer hover:bg-white dark:bg-slate-800' : ''} ${
                   notif.isRead 
-                    ? 'bg-slate-900/40 border-white/5 opacity-70' 
-                    : 'bg-slate-800/80 border-primary-500/30 shadow-[0_4px_20px_-5px_rgba(59,130,246,0.2)]'
+                    ? 'bg-slate-100/40 dark:bg-slate-900/40 border-slate-900/5 dark:border-white/5 opacity-70' 
+                    : 'bg-slate-900/80 dark:bg-white/80 dark:bg-slate-800/80 border-primary-500/30 shadow-[0_4px_20px_-5px_rgba(59,130,246,0.2)]'
                 }`}
               >
                 <div className="mt-1 flex-shrink-0">
@@ -123,7 +123,7 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
                 </div>
                 
                 <div className="flex-1">
-                  <p className={`text-sm ${notif.isRead ? 'text-slate-300' : 'text-white font-medium'}`}>
+                  <p className={`text-sm ${notif.isRead ? 'text-slate-700 dark:text-slate-300' : 'text-white font-medium'}`}>
                     {notif.message}
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
@@ -133,7 +133,7 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
 
                 {!notif.isRead && (
                   <button 
-                    className="flex-shrink-0 text-slate-400 hover:text-green-400 transition-colors"
+                    className="flex-shrink-0 text-slate-600 dark:text-slate-400 hover:text-green-400 transition-colors"
                     onClick={() => handleMarkAsRead(notif._id)}
                     title="Mark as read"
                   >

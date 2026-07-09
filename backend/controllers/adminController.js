@@ -372,3 +372,60 @@ export const updateApplicationStatus = async (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to update application status' });
   }
 };
+
+/**
+ * @desc    Get platform analytics for admin dashboard
+ * @route   GET /api/admin/analytics
+ * @access  Private (Admin)
+ */
+export const getAdminAnalytics = async (req, res) => {
+  try {
+    // 1. Internships Stats
+    const activeInternships = await Internship.countDocuments({ status: 'active' });
+    const completedInternships = await Internship.countDocuments({ status: 'completed' });
+    const totalInternships = activeInternships + completedInternships;
+
+    // 2. Application Conversion Rates
+    const pendingApps = await StudentApplication.countDocuments({ status: 'pending' });
+    const approvedApps = await StudentApplication.countDocuments({ status: 'approved' });
+    const rejectedApps = await StudentApplication.countDocuments({ status: 'rejected' });
+    
+    // 3. User & Engagement Stats
+    const totalMentors = await User.countDocuments({ role: 'mentor' });
+    const totalStudents = await User.countDocuments({ role: 'student' });
+    
+    const totalDailyRecords = await DailyRecord.countDocuments();
+    const totalAssignments = await Assignment.countDocuments();
+    const submittedAssignments = await Assignment.countDocuments({ status: { $in: ['submitted', 'reviewed'] } });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        internships: {
+          active: activeInternships,
+          completed: completedInternships,
+          total: totalInternships
+        },
+        applications: [
+          { name: 'Approved', value: approvedApps },
+          { name: 'Pending', value: pendingApps },
+          { name: 'Rejected', value: rejectedApps }
+        ],
+        users: {
+          mentors: totalMentors,
+          students: totalStudents
+        },
+        engagement: [
+          { name: 'Daily Records', value: totalDailyRecords },
+          { name: 'Assignments Assigned', value: totalAssignments },
+          { name: 'Assignments Submitted', value: submittedAssignments }
+        ]
+      }
+    });
+
+  } catch (error) {
+    console.error('Get Admin Analytics Error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to fetch analytics data' });
+  }
+};
+

@@ -28,7 +28,7 @@ const LoadingSpinner = ({ size = 'md', className = '' }) => {
  */
 export const PageLoader = () => {
   return (
-    <div className="fixed inset-0 bg-surface-950 flex flex-col items-center justify-center gap-4 z-50">
+    <div className="fixed inset-0 bg-slate-50 dark:bg-surface-950 flex flex-col items-center justify-center gap-4 z-50">
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -37,7 +37,7 @@ export const PageLoader = () => {
       >
         <div className="text-2xl font-bold text-gradient">MentorFlow</div>
         <LoadingSpinner size="lg" />
-        <p className="text-sm text-slate-400">Loading...</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">Loading...</p>
       </motion.div>
     </div>
   );

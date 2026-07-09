@@ -6,6 +6,7 @@ import {
   updateInternship,
   deleteInternship,
   getAvailableStudents,
+  getStudentAnalytics,
 } from '../controllers/internshipController.js';
 import { protect, authorize } from '../middleware/authMiddleware.js';
 
@@ -21,6 +22,7 @@ router.get('/students/available', authorize('mentor', 'admin'), getAvailableStud
 router.post('/', authorize('mentor', 'admin'), createInternship);
 router.get('/', getInternships);
 router.get('/:id', getInternship);
+router.get('/:id/analytics', getStudentAnalytics);
 router.put('/:id', authorize('mentor', 'admin'), updateInternship);
 router.delete('/:id', authorize('mentor', 'admin'), deleteInternship);
 

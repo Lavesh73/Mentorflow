@@ -1,5 +1,7 @@
 import Internship from '../models/Internship.js';
 import User from '../models/User.js';
+import Assignment from '../models/Assignment.js';
+import DailyRecord from '../models/DailyRecord.js';
 
 /**
  * @desc    Create a new internship (assign student to mentor)
@@ -206,5 +208,69 @@ export const getAvailableStudents = async (req, res) => {
   } catch (error) {
     console.error('Get Available Students Error:', error.message);
     res.status(500).json({ success: false, message: 'Failed to fetch students' });
+  }
+};
+
+/**
+ * @desc    Get analytics for a specific internship (Student Dashboard)
+ * @route   GET /api/internships/:id/analytics
+ * @access  Private (Student/Mentor)
+ */
+export const getStudentAnalytics = async (req, res) => {
+  try {
+    const internshipId = req.params.id;
+    const internship = await Internship.findById(internshipId);
+
+    if (!internship) {
+      return res.status(404).json({ success: false, message: 'Internship not found' });
+    }
+
+    // Verify access
+    const userId = req.user._id.toString();
+    if (internship.mentor.toString() !== userId && internship.student.toString() !== userId) {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+
+    // 1. Task Completion Rates
+    const totalAssignments = await Assignment.countDocuments({ internship: internshipId });
+    const completedAssignments = await Assignment.countDocuments({ 
+      internship: internshipId, 
+      status: { $in: ['submitted', 'reviewed'] } 
+    });
+    const pendingAssignments = totalAssignments - completedAssignments;
+
+    // 2. Time Remaining
+    const startDate = new Date(internship.startDate);
+    const endDate = new Date(internship.endDate);
+    const now = new Date();
+    
+    let timeProgress = 0;
+    if (now >= endDate) {
+      timeProgress = 100;
+    } else if (now > startDate) {
+      const totalDuration = endDate.getTime() - startDate.getTime();
+      const elapsed = now.getTime() - startDate.getTime();
+      timeProgress = Math.min(100, Math.round((elapsed / totalDuration) * 100));
+    }
+
+    // 3. Daily Records Count
+    const totalDailyRecords = await DailyRecord.countDocuments({ internship: internshipId });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        taskCompletion: [
+          { name: 'Completed', value: completedAssignments },
+          { name: 'Pending', value: pendingAssignments }
+        ],
+        timeProgress: timeProgress,
+        totalTasks: totalAssignments,
+        totalDailyRecords: totalDailyRecords
+      }
+    });
+
+  } catch (error) {
+    console.error('Get Student Analytics Error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to fetch analytics' });
   }
 };

@@ -313,12 +313,12 @@ const Signup = () => {
 
               <div className="grid-2-col">
                 <div>
-                  <label className="text-xs text-slate-400 ml-1">Proposed topic</label>
+                  <label className="text-xs text-slate-600 dark:text-slate-400 ml-1">Proposed topic</label>
                   <input required className="auth-input mt-1" type="text" name="proposedTopic" placeholder="Proposed topic for Training" value={formData.proposedTopic} onChange={handleChange} />
                   {errors.proposedTopic && <span className="auth-error">{errors.proposedTopic}</span>}
                 </div>
                 <div>
-                  <label className="text-xs text-slate-400 ml-1">Category</label>
+                  <label className="text-xs text-slate-600 dark:text-slate-400 ml-1">Category</label>
                   <select required className="auth-input mt-1" name="category" value={formData.category} onChange={handleChange}>
                     <option value="Others">Others</option>
                     <option value="Ward of DLJ employee">Ward of DLJ employee</option>
@@ -330,12 +330,12 @@ const Signup = () => {
 
               <div className="grid-2-col mt-3">
                 <div>
-                  <label className="text-xs text-slate-400 ml-1">Training From</label>
+                  <label className="text-xs text-slate-600 dark:text-slate-400 ml-1">Training From</label>
                   <input required className="auth-input mt-1" type="date" name="trainingFrom" value={formData.trainingFrom} onChange={handleChange} />
                   {errors.trainingFrom && <span className="auth-error">{errors.trainingFrom}</span>}
                 </div>
                 <div>
-                  <label className="text-xs text-slate-400 ml-1">Training To</label>
+                  <label className="text-xs text-slate-600 dark:text-slate-400 ml-1">Training To</label>
                   <input required className="auth-input mt-1" type="date" name="trainingTo" value={formData.trainingTo} onChange={handleChange} />
                   {errors.trainingTo && <span className="auth-error">{errors.trainingTo}</span>}
                 </div>
@@ -343,7 +343,7 @@ const Signup = () => {
 
               {(formData.category === 'Ward of DLJ employee' || formData.category === 'Ward of Defence Personnel') && (
                 <div className="mt-3">
-                  <label className="text-xs text-slate-400 ml-1">Employee/Personnel Details</label>
+                  <label className="text-xs text-slate-600 dark:text-slate-400 ml-1">Employee/Personnel Details</label>
                   <input className="auth-input mt-1" type="text" name="categoryEmployeeName" placeholder="Name of Employee/Personnel" value={formData.categoryEmployeeName} onChange={handleChange} />
                 </div>
               )}

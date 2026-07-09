@@ -13,6 +13,9 @@ import recordRoutes from './routes/recordRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import geminiRoutes from './routes/geminiRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
+import http from 'http';
+import { Server } from 'socket.io';
 
 // ES module __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -26,6 +29,36 @@ connectDB();
 
 // Initialize Express app
 const app = express();
+const server = http.createServer(app);
+
+// Initialize Socket.io
+const io = new Server(server, {
+  cors: {
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    methods: ['GET', 'POST'],
+    credentials: true,
+  },
+});
+
+app.set('io', io);
+
+io.on('connection', (socket) => {
+  console.log(`Socket connected: ${socket.id}`);
+
+  socket.on('join_chat', (userId) => {
+    socket.join(userId);
+    console.log(`User ${userId} joined their personal room`);
+  });
+
+  socket.on('join_conversation', (conversationId) => {
+    socket.join(conversationId);
+    console.log(`Socket ${socket.id} joined conversation ${conversationId}`);
+  });
+
+  socket.on('disconnect', () => {
+    console.log(`Socket disconnected: ${socket.id}`);
+  });
+});
 
 // ---------------------
 // Middleware
@@ -90,6 +123,9 @@ app.use('/api/admin', adminRoutes);
 // Gemini routes
 app.use('/api/gemini', geminiRoutes);
 
+// Chat routes
+app.use('/api/chat', chatRoutes);
+
 // ---------------------
 // Error Handling
 // ---------------------
@@ -139,7 +175,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`\n🚀 MentorFlow Server running on port ${PORT}`);
   console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🔗 API URL: http://localhost:${PORT}/api\n`);

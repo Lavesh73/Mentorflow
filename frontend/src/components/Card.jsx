@@ -32,7 +32,7 @@ const Card = ({
       className={`
         glass rounded-2xl
         ${paddingClasses[padding]}
-        ${hover ? 'hover:bg-white/8 transition-all duration-300 cursor-pointer' : ''}
+        ${hover ? 'hover:bg-slate-900/8 dark:bg-white/8 transition-all duration-300 cursor-pointer' : ''}
         ${glow ? 'glow-sm' : ''}
         ${className}
       `}

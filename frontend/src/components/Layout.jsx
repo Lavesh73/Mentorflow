@@ -4,7 +4,7 @@ import Navbar from './Navbar';
 
 const Layout = () => {
   return (
-    <div className="min-h-screen bg-surface-950">
+    <div className="min-h-screen bg-slate-50 dark:bg-surface-950 transition-colors duration-300">
       <Navbar />
 
       {/* Main content — offset for fixed navbar */}

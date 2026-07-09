@@ -11,6 +11,7 @@ import MentorDashboard from './pages/MentorDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import Profile from './pages/Profile';
+import GlobalChat from './pages/GlobalChat';
 
 const App = () => {
   const { isAuthenticated, loading } = useAuth();
@@ -106,6 +107,16 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Profile />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Chat Page */}
+          <Route
+            path="/chat"
+            element={
+              <ProtectedRoute>
+                <GlobalChat />
               </ProtectedRoute>
             }
           />

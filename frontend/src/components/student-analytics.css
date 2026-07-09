@@ -1,0 +1,107 @@
+.student-analytics-container {
+  padding: 20px;
+  animation: fadeIn 0.5s ease;
+}
+
+.student-analytics-container .analytics-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 20px;
+}
+
+.stats-row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.stats-row .stat-card {
+  flex: 1;
+  background: rgba(var(--glass-color), 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(var(--glass-color), 0.08);
+  border-radius: 16px;
+  padding: 16px;
+  transition: all 0.2s;
+}
+
+.stats-row .stat-card:hover {
+  background: rgba(var(--glass-color), 0.08);
+  border-color: rgba(var(--glass-color), 0.12);
+}
+
+.stats-row .stat-card h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.stats-row .stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.charts-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.charts-row .chart-card {
+  background: rgba(var(--glass-color), 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(var(--glass-color), 0.08);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.charts-row .chart-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(var(--glass-color), 0.1);
+  padding-bottom: 10px;
+}
+
+.time-progress-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 200px;
+  padding: 0 20px;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 24px;
+  background-color: #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 12px;
+  transition: width 1s ease-out;
+}
+
+.time-text {
+  text-align: center;
+  font-size: 0.95rem;
+  color: #4b5563;
+  font-weight: 500;
+}
+
+.no-data-text {
+  text-align: center;
+  color: #9ca3af;
+  margin-top: 50px;
+}

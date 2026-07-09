@@ -61,10 +61,10 @@ const DailyRecordTab = ({ internships, role }) => {
     <div className="flex flex-col gap-6">
       {/* Internship Selector */}
       {role === 'mentor' && internships.length > 0 && (
-        <div className="flex gap-4 items-center bg-slate-900/50 p-4 rounded-xl border border-white/5">
-          <span className="text-sm text-slate-400 font-medium">Select Student:</span>
+        <div className="flex gap-4 items-center bg-slate-100/50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-900/5 dark:border-white/5">
+          <span className="text-sm text-slate-600 dark:text-slate-400 font-medium">Select Student:</span>
           <select
-            className="input flex-1 max-w-xs bg-slate-800"
+            className="input flex-1 max-w-xs bg-white dark:bg-slate-800"
             value={selectedInternship}
             onChange={(e) => setSelectedInternship(e.target.value)}
           >
@@ -106,7 +106,7 @@ const DailyRecordTab = ({ internships, role }) => {
 
             <div className="grid grid-cols-7 gap-2 mb-2">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-                <div key={day} className="text-center text-xs font-semibold text-slate-400 py-2 uppercase">
+                <div key={day} className="text-center text-xs font-semibold text-slate-600 dark:text-slate-400 py-2 uppercase">
                   {day}
                 </div>
               ))}
@@ -136,8 +136,8 @@ const DailyRecordTab = ({ internships, role }) => {
                         : today && role === 'student'
                         ? 'bg-primary-500/20 border-primary-500/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]'
                         : isFuture
-                        ? 'bg-slate-900/30 border-transparent text-slate-600 cursor-not-allowed'
-                        : 'bg-slate-800/50 border-white/5 text-slate-300 hover:border-white/20 hover:bg-slate-700/50'
+                        ? 'bg-slate-100/30 dark:bg-slate-900/30 border-transparent text-slate-600 cursor-not-allowed'
+                        : 'bg-slate-900/50 dark:bg-white/50 dark:bg-slate-800/50 border-slate-900/5 dark:border-white/5 text-slate-700 dark:text-slate-300 hover:border-slate-900/20 dark:border-white/20 hover:bg-slate-700/50'
                     }`}
                   >
                     <span className={`text-sm font-medium ${today ? 'font-bold text-lg' : ''}`}>
@@ -156,7 +156,7 @@ const DailyRecordTab = ({ internships, role }) => {
           <div className="glass-card p-6 flex flex-col justify-center items-center text-center">
             <CalendarIcon className="w-16 h-16 text-primary-400 mb-4 opacity-50" />
             <h3 className="text-xl font-bold mb-2">Daily Progress</h3>
-            <p className="text-slate-400 mb-6 text-sm">
+            <p className="text-slate-600 dark:text-slate-400 mb-6 text-sm">
               {role === 'student'
                 ? "Keep track of your internship journey. Submit your daily progress here."
                 : "Monitor your student's daily progress and activity history."}
@@ -191,26 +191,26 @@ const DailyRecordTab = ({ internships, role }) => {
               className="modal-content max-w-lg"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+              <div className="flex justify-between items-center mb-6 border-b border-slate-900/10 dark:border-white/10 pb-4">
                 <h3 className="text-xl font-bold flex items-center gap-2">
                   <CheckCircle2 className="text-green-400 w-6 h-6" />
                   Record for {format(new Date(viewRecord.date), 'MMMM d, yyyy')}
                 </h3>
-                <button className="text-slate-400 hover:text-white" onClick={() => setViewRecord(null)}>
+                <button className="text-slate-600 dark:text-slate-400 hover:text-white" onClick={() => setViewRecord(null)}>
                   <X className="w-6 h-6" />
                 </button>
               </div>
 
               <div className="space-y-4">
                 {viewRecord.content && (
-                  <div className="bg-slate-800/50 p-4 rounded-lg border border-white/5">
+                  <div className="bg-slate-900/50 dark:bg-white/50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-900/5 dark:border-white/5">
                     <p className="text-white whitespace-pre-wrap">{viewRecord.content}</p>
                   </div>
                 )}
 
                 {viewRecord.attachments?.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-400 mb-2">Attachments</h4>
+                    <h4 className="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Attachments</h4>
                     <div className="flex flex-col gap-2">
                       {viewRecord.attachments.map((file, i) => (
                         <a
@@ -218,12 +218,12 @@ const DailyRecordTab = ({ internships, role }) => {
                           href={`${API_BASE}${file.url}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-3 bg-slate-900 p-3 rounded-lg border border-white/10 hover:border-primary-500/50 transition-colors"
+                          className="flex items-center gap-3 bg-slate-100 dark:bg-slate-900 p-3 rounded-lg border border-slate-900/10 dark:border-white/10 hover:border-primary-500/50 transition-colors"
                         >
                           <div className="bg-primary-500/20 p-2 rounded-md">
                             <Upload className="w-4 h-4 text-primary-400" />
                           </div>
-                          <span className="text-sm text-slate-200 truncate">{file.filename}</span>
+                          <span className="text-sm text-slate-800 dark:text-slate-200 truncate">{file.filename}</span>
                         </a>
                       ))}
                     </div>
@@ -297,14 +297,14 @@ const SubmitRecordModal = ({ internshipId, onClose, onSuccess }) => {
       >
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-xl font-bold">Submit Today's Record</h3>
-          <button className="text-slate-400 hover:text-white" onClick={onClose}>
+          <button className="text-slate-600 dark:text-slate-400 hover:text-white" onClick={onClose}>
             <X className="w-6 h-6" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               What did you work on today?
             </label>
             <textarea
@@ -316,7 +316,7 @@ const SubmitRecordModal = ({ internshipId, onClose, onSuccess }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               Attach Proof (Optional)
             </label>
             <input

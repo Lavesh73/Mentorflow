@@ -13,10 +13,10 @@ const fileSchema = new mongoose.Schema(
 
 const messageSchema = new mongoose.Schema(
   {
-    internship: {
+    conversation: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Internship',
-      required: [true, 'Internship reference is required'],
+      ref: 'Conversation',
+      required: [true, 'Conversation reference is required'],
     },
     sender: {
       type: mongoose.Schema.Types.ObjectId,

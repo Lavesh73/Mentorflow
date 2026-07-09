@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,7 @@ import FileUpload from '../components/FileUpload';
 import Dock from '../components/Dock';
 import DailyRecordTab from '../components/DailyRecordTab';
 import NotificationsTab from '../components/NotificationsTab';
+import { LightRays } from '../components/ui/light-rays';
 import './dashboard.css';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -26,6 +27,7 @@ const MentorDashboard = () => {
   const [showCreateInternship, setShowCreateInternship] = useState(false);
   const [showEditInternship, setShowEditInternship] = useState(null);
   const [showCreateAssignment, setShowCreateAssignment] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(null);
 
   // Form states
   const [internshipForm, setInternshipForm] = useState({
@@ -72,13 +74,11 @@ const MentorDashboard = () => {
     fetchInternships();
     fetchStudents();
 
-    // Check for hash to set initial tab (used when navigating from profile via Dock)
     if (window.location.hash) {
       const hashTab = window.location.hash.substring(1);
       const validTabs = ['students', 'records', 'assignments', 'chat', 'notices'];
       if (validTabs.includes(hashTab)) {
         setActiveTab(hashTab);
-        // Clean up hash
         window.history.replaceState(null, '', window.location.pathname);
       }
     }
@@ -125,11 +125,12 @@ const MentorDashboard = () => {
   };
 
   // Delete internship
-  const handleDeleteInternship = async (id) => {
-    if (!confirm('Are you sure you want to delete this internship?')) return;
+  const handleDeleteInternship = async () => {
+    if (!deleteModal) return;
     try {
-      await api.delete(`/internships/${id}`);
+      await api.delete(`/internships/${deleteModal}`);
       toast.success('Internship deleted');
+      setDeleteModal(null);
       fetchInternships();
     } catch (err) {
       toast.error('Failed to delete');
@@ -178,345 +179,410 @@ const MentorDashboard = () => {
   const toInputDate = (d) => d ? new Date(d).toISOString().split('T')[0] : '';
 
   return (
-    <div className="dashboard">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="dashboard-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+    <div className="dashboard relative min-h-screen">
+      {/* Subtle background rays for premium feel */}
+      <div className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-30 mix-blend-screen dark:mix-blend-plus-lighter z-0">
+        <LightRays />
+      </div>
+
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 pb-32">
+        {/* Header */}
+        <div className="dashboard-header flex justify-between items-start flex-wrap gap-3 mb-6 bg-white/50 dark:bg-slate-900/30 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/10 shadow-sm">
           <div>
-            <h1>Mentor Dashboard</h1>
-            <p>Welcome, {user?.name} — manage your students and internships</p>
+            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
+              Mentor Dashboard
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome, {user?.name} — manage your students and internships</p>
           </div>
-          <button className="btn btn-danger btn-sm" onClick={logout}>Logout</button>
+          <button className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-500/25 transition-all" onClick={logout}>
+            Logout
+          </button>
         </div>
 
-        {/* ===== STUDENTS TAB ===== */}
-        {activeTab === 'students' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ color: '#fff', fontSize: '18px', margin: 0 }}>
-                Students ({internships.length})
-              </h2>
-              <button className="btn btn-primary" onClick={() => setShowCreateInternship(true)}>
-                + Add Internship
-              </button>
-            </div>
-
-            {loading ? (
-              <div className="empty-state"><p>Loading...</p></div>
-            ) : internships.length === 0 ? (
-              <div className="empty-state">
-                <div style={{ fontSize: '48px' }}>👥</div>
-                <p>No students assigned yet. Create an internship to get started.</p>
-              </div>
-            ) : (
-              <div className="cards-grid">
-                {internships.map((intern) => (
-                  <div key={intern._id} className="glass-card student-card">
-                    <div className="student-card-header">
-                      <Link to={`/profile/${intern.student?._id}`} className="student-avatar hover:scale-105 transition-transform overflow-hidden" title="View Profile">
-                        {intern.student?.profilePicture ? (
-                          <img src={`${API_BASE}${intern.student.profilePicture}`} alt="Avatar" className="w-full h-full object-cover" />
-                        ) : (
-                          intern.student?.name?.charAt(0).toUpperCase()
-                        )}
-                      </Link>
-                      <div className="student-info">
-                        <h3>{intern.student?.name}</h3>
-                        <p>{intern.student?.email}</p>
-                      </div>
-                    </div>
-                    <div style={{ fontSize: '14px', color: '#cbd5e1', fontWeight: 500 }}>
-                      {intern.title}
-                    </div>
-                    <div className="student-meta">
-                      <span className={`meta-tag ${intern.status}`}>{intern.status}</span>
-                      <span className="meta-tag date">
-                        {formatDate(intern.startDate)} — {formatDate(intern.endDate)}
-                      </span>
-                      <span className="meta-tag date">{intern.durationDays} days</span>
-                    </div>
-                    <div className="student-card-actions">
-                      <button className="btn btn-secondary btn-sm" onClick={() => {
-                        setShowEditInternship({
-                          ...intern,
-                          startDate: toInputDate(intern.startDate),
-                          endDate: toInputDate(intern.endDate),
-                        });
-                      }}>
-                        ✏️ Edit
-                      </button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDeleteInternship(intern._id)}>
-                        🗑️ Delete
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* ===== ASSIGNMENTS TAB ===== */}
-        {activeTab === 'assignments' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <div className="select-panel">
-              <label>Select Student / Internship</label>
-              <select
-                value={selectedInternship?._id || ''}
-                onChange={(e) => {
-                  const found = internships.find((i) => i._id === e.target.value);
-                  setSelectedInternship(found || null);
-                }}
-              >
-                <option value="">— Select —</option>
-                {internships.map((i) => (
-                  <option key={i._id} value={i._id}>
-                    {i.student?.name} — {i.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {selectedInternship && (
-              <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <h2 style={{ color: '#fff', fontSize: '18px', margin: 0 }}>
-                    Assignments for {selectedInternship.student?.name}
+        <div className="bg-white/30 dark:bg-slate-900/20 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/5 shadow-xl min-h-[500px]">
+          <AnimatePresence mode="wait">
+            {/* ===== STUDENTS TAB ===== */}
+            {activeTab === 'students' && (
+              <motion.div key="students" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-slate-900 dark:text-white text-lg font-bold m-0">
+                    Students ({internships.length})
                   </h2>
-                  <button className="btn btn-primary" onClick={() => setShowCreateAssignment(true)}>
-                    + Create Assignment
+                  <button className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg shadow-md transition-colors font-medium text-sm" onClick={() => setShowCreateInternship(true)}>
+                    + Add Internship
                   </button>
                 </div>
 
-                {assignments.length === 0 ? (
+                {loading ? (
                   <div className="empty-state">
-                    <div style={{ fontSize: '48px' }}>📝</div>
-                    <p>No assignments yet. Create one to assign work.</p>
+                    <div className="animate-pulse flex flex-col items-center gap-4">
+                      <div className="w-12 h-12 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+                      <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div>
+                      <p className="text-slate-400">Loading internships...</p>
+                    </div>
+                  </div>
+                ) : internships.length === 0 ? (
+                  <div className="empty-state">
+                    <div className="text-5xl mb-2">🎓</div>
+                    <p>No students assigned yet.</p>
+                    <button className="px-4 py-2 mt-4 bg-primary-500/10 text-primary-600 dark:text-primary-400 font-semibold rounded-lg hover:bg-primary-500/20 transition-colors" onClick={() => setShowCreateInternship(true)}>
+                      Assign a Student
+                    </button>
                   </div>
                 ) : (
-                  <div className="cards-grid">
-                    {assignments.map((a) => (
-                      <div key={a._id} className="glass-card assignment-card">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                          <h4>{a.title}</h4>
-                          <span className={`meta-tag ${a.status}`}>{a.status}</span>
-                        </div>
-                        {a.description && <p>{a.description}</p>}
-                        {a.dueDate && (
-                          <p style={{ fontSize: '12px', color: '#fbbf24' }}>Due: {formatDate(a.dueDate)}</p>
-                        )}
-                        {a.files && a.files.length > 0 && (
-                          <div className="assignment-files">
-                            {a.files.map((f, i) => (
-                              <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="assignment-file-link">
-                                📎 {f.originalName}
-                              </a>
-                            ))}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {internships.map((internship) => (
+                      <motion.div
+                        key={internship._id}
+                        className="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-white/10 p-5 hover:border-primary-500/30 transition-all shadow-sm group"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => {
+                          setSelectedInternship(internship);
+                          setActiveTab('records');
+                        }}
+                      >
+                        <div className="flex justify-between items-start mb-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500/20 to-purple-500/20 text-primary-600 dark:text-primary-400 font-bold flex items-center justify-center border border-primary-500/20">
+                              {internship.student?.profilePicture ? (
+                                <img src={`${API_BASE}${internship.student.profilePicture}`} alt={internship.student.name} className="w-full h-full object-cover rounded-xl" />
+                              ) : (
+                                internship.student?.name?.charAt(0).toUpperCase()
+                              )}
+                            </div>
+                            <div>
+                              <h3 className="text-slate-900 dark:text-white font-semibold m-0 group-hover:text-primary-500 transition-colors">{internship.student?.name}</h3>
+                              <span className={`meta-tag mt-1 inline-block ${internship.status}`}>{internship.status}</span>
+                            </div>
                           </div>
-                        )}
-                        {a.submission && a.submission.submittedAt && (
-                          <div style={{ marginTop: '8px', padding: '10px', background: 'rgba(139,92,246,0.1)', borderRadius: '10px' }}>
-                            <p style={{ fontSize: '12px', fontWeight: 600, color: '#a78bfa', margin: '0 0 4px' }}>📥 Student Submission</p>
-                            {a.submission.text && <p style={{ fontSize: '13px', margin: '4px 0' }}>{a.submission.text}</p>}
-                            {a.submission.files && a.submission.files.length > 0 && (
-                              <div className="assignment-files">
-                                {a.submission.files.map((f, i) => (
-                                  <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="assignment-file-link">
-                                    📎 {f.originalName}
-                                  </a>
-                                ))}
-                              </div>
-                            )}
-                            <p style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-                              Submitted: {formatDate(a.submission.submittedAt)}
-                            </p>
-                          </div>
-                        )}
-                        <div className="student-card-actions">
-                          {a.status === 'submitted' && (
-                            <button className="btn btn-primary btn-sm" onClick={() => handleUpdateAssignmentStatus(a._id, 'reviewed')}>
-                              ✅ Mark Reviewed
-                            </button>
-                          )}
-                          {a.status === 'pending' && (
-                            <button className="btn btn-secondary btn-sm" onClick={() => handleUpdateAssignmentStatus(a._id, 'in-progress')}>
-                              🔄 Mark In-Progress
-                            </button>
-                          )}
                         </div>
-                      </div>
+
+                        <div className="mb-4">
+                          <p className="text-slate-700 dark:text-slate-200 font-medium text-sm mb-1">{internship.title}</p>
+                          <p className="text-slate-500 dark:text-slate-400 text-xs line-clamp-2">{internship.description}</p>
+                        </div>
+
+                        <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-100 dark:border-white/10">
+                          <span>{formatDate(internship.startDate)}</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400">to</span>
+                          <span>{formatDate(internship.endDate)}</span>
+                        </div>
+                      </motion.div>
                     ))}
                   </div>
                 )}
-              </>
+              </motion.div>
             )}
-          </motion.div>
-        )}
 
-        {/* ===== RECORDS TAB ===== */}
-        {activeTab === 'records' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <h2 style={{ color: '#fff', fontSize: '18px', marginBottom: '16px' }}>Daily Records</h2>
-            <DailyRecordTab internships={internships} role="mentor" />
-          </motion.div>
-        )}
-
-        {/* ===== NOTICES TAB ===== */}
-        {activeTab === 'notices' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <NotificationsTab />
-          </motion.div>
-        )}
-
-        {/* ===== CHAT TAB ===== */}
-        {activeTab === 'chat' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <div className="select-panel">
-              <label>Select Student / Internship</label>
-              <select
-                value={selectedInternship?._id || ''}
-                onChange={(e) => {
-                  const found = internships.find((i) => i._id === e.target.value);
-                  setSelectedInternship(found || null);
-                }}
-              >
-                <option value="">— Select —</option>
-                {internships.map((i) => (
-                  <option key={i._id} value={i._id}>
-                    {i.student?.name} — {i.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {selectedInternship ? (
-              <>
-                <h2 style={{ color: '#fff', fontSize: '18px', margin: '0 0 16px' }}>
-                  💬 Chat with {selectedInternship.student?.name}
-                </h2>
-                <ChatPanel internshipId={selectedInternship._id} />
-              </>
-            ) : (
-              <div className="empty-state">
-                <div style={{ fontSize: '48px' }}>💬</div>
-                <p>Select a student to start chatting</p>
-              </div>
+            {/* ===== RECORDS TAB ===== */}
+            {activeTab === 'records' && (
+              <motion.div key="records" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {!selectedInternship ? (
+                  <div className="empty-state">
+                    <p>Select a student to view their records.</p>
+                  </div>
+                ) : (
+                  <>
+                    <button className="mb-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors" onClick={() => setActiveTab('students')}>
+                      ← Back to Students
+                    </button>
+                    <DailyRecordTab internship={selectedInternship} isMentor={true} />
+                  </>
+                )}
+              </motion.div>
             )}
-          </motion.div>
-        )}
+
+            {/* ===== ASSIGNMENTS TAB ===== */}
+            {activeTab === 'assignments' && (
+              <motion.div key="assignments" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {!selectedInternship ? (
+                  <div className="empty-state">
+                    <p>Select a student to view and create assignments.</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex justify-between items-center mb-6">
+                      <button className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors" onClick={() => setActiveTab('students')}>
+                        ← Back to Students
+                      </button>
+                      <button className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg shadow-md transition-colors font-medium text-sm" onClick={() => setShowCreateAssignment(true)}>
+                        + New Assignment
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200 dark:border-white/10 mb-6">
+                      <div className="w-12 h-12 rounded-lg bg-primary-500/10 text-primary-600 flex items-center justify-center font-bold">
+                        {selectedInternship.student?.name?.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <h3 className="text-slate-900 dark:text-white font-semibold m-0">{selectedInternship.student?.name}</h3>
+                        <p className="text-slate-500 text-sm m-0">Assignments for {selectedInternship.title}</p>
+                      </div>
+                    </div>
+
+                    {assignments.length === 0 ? (
+                      <div className="empty-state">
+                        <div className="text-5xl mb-2">📝</div>
+                        <p>No assignments created yet.</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-4">
+                        {assignments.map((assignment) => (
+                          <div key={assignment._id} className="bg-white dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex flex-col md:flex-row justify-between gap-4 shadow-sm">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-2">
+                                <h4 className="text-slate-900 dark:text-white font-bold text-lg m-0">{assignment.title}</h4>
+                                <span className={`meta-tag ${assignment.status}`}>{assignment.status}</span>
+                              </div>
+                              <p className="text-slate-600 dark:text-slate-300 text-sm mb-4 whitespace-pre-wrap">{assignment.description}</p>
+                              
+                              <div className="flex flex-wrap gap-4 text-xs text-slate-500">
+                                {assignment.dueDate && <span>📅 Due: {formatDate(assignment.dueDate)}</span>}
+                                {assignment.submittedAt && <span className="text-green-600 dark:text-green-400">✓ Submitted: {formatDate(assignment.submittedAt)}</span>}
+                              </div>
+                            </div>
+
+                            <div className="flex flex-col gap-2 min-w-[150px]">
+                              {assignment.status === 'submitted' && (
+                                <>
+                                  <button className="w-full px-3 py-2 bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 rounded-lg text-sm font-semibold transition-colors border border-green-500/20" onClick={() => handleUpdateAssignmentStatus(assignment._id, 'approved')}>
+                                    Approve
+                                  </button>
+                                  <button className="w-full px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-400 rounded-lg text-sm font-semibold transition-colors border border-red-500/20" onClick={() => handleUpdateAssignmentStatus(assignment._id, 'needs_revision')}>
+                                    Request Revision
+                                  </button>
+                                </>
+                              )}
+                              
+                              {assignment.status === 'approved' && (
+                                <div className="w-full px-3 py-2 bg-green-500/10 text-green-700 dark:text-green-400 rounded-lg text-sm font-bold border border-green-500/20 text-center">
+                                  ✓ Approved
+                                </div>
+                              )}
+                              
+                              {assignment.submissionFiles?.length > 0 && (
+                                <div className="mt-2 pt-2 border-t border-slate-100 dark:border-white/10">
+                                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Submission Files:</p>
+                                  {assignment.submissionFiles.map((f, i) => (
+                                    <a key={i} href={`${API_BASE}${f}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-primary-600 hover:underline mb-1 truncate" title={f.split('/').pop()}>
+                                      📎 {f.split('/').pop()}
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </motion.div>
+            )}
+
+            {/* ===== CHAT TAB ===== */}
+            {activeTab === 'chat' && (
+              <motion.div key="chat" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="h-[600px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm">
+                <ChatPanel user={user} />
+              </motion.div>
+            )}
+
+            {/* ===== NOTICES TAB ===== */}
+            {activeTab === 'notices' && (
+              <motion.div key="notices" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                <NotificationsTab />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </motion.div>
 
-      {/* ===== CREATE INTERNSHIP MODAL ===== */}
-      {showCreateInternship && (
-        <div className="modal-overlay" onClick={() => setShowCreateInternship(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Create Internship</h2>
-            <form onSubmit={handleCreateInternship}>
-              <div className="modal-field">
-                <label>Student</label>
-                <select required value={internshipForm.student} onChange={(e) => setInternshipForm({ ...internshipForm, student: e.target.value })}>
-                  <option value="">— Select Student —</option>
-                  {availableStudents.map((s) => (
-                    <option key={s._id} value={s._id}>{s.name} ({s.email})</option>
-                  ))}
-                </select>
-              </div>
-              <div className="modal-field">
-                <label>Title</label>
-                <input required placeholder="e.g., Web Development Intern" value={internshipForm.title} onChange={(e) => setInternshipForm({ ...internshipForm, title: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>Description</label>
-                <textarea placeholder="Internship description..." value={internshipForm.description} onChange={(e) => setInternshipForm({ ...internshipForm, description: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>Start Date</label>
-                <input required type="date" value={internshipForm.startDate} onChange={(e) => setInternshipForm({ ...internshipForm, startDate: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>End Date</label>
-                <input required type="date" value={internshipForm.endDate} onChange={(e) => setInternshipForm({ ...internshipForm, endDate: e.target.value })} />
-              </div>
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => setShowCreateInternship(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Create</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Dock */}
+      <Dock
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        selectedInternship={selectedInternship}
+      />
 
-      {/* ===== EDIT INTERNSHIP MODAL ===== */}
-      {showEditInternship && (
-        <div className="modal-overlay" onClick={() => setShowEditInternship(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Edit Internship</h2>
-            <form onSubmit={handleUpdateInternship}>
-              <div className="modal-field">
-                <label>Title</label>
-                <input required value={showEditInternship.title} onChange={(e) => setShowEditInternship({ ...showEditInternship, title: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>Description</label>
-                <textarea value={showEditInternship.description || ''} onChange={(e) => setShowEditInternship({ ...showEditInternship, description: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>Start Date</label>
-                <input required type="date" value={showEditInternship.startDate} onChange={(e) => setShowEditInternship({ ...showEditInternship, startDate: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>End Date</label>
-                <input required type="date" value={showEditInternship.endDate} onChange={(e) => setShowEditInternship({ ...showEditInternship, endDate: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>Status</label>
-                <select value={showEditInternship.status} onChange={(e) => setShowEditInternship({ ...showEditInternship, status: e.target.value })}>
-                  <option value="active">Active</option>
-                  <option value="completed">Completed</option>
-                  <option value="terminated">Terminated</option>
-                </select>
-              </div>
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => setShowEditInternship(null)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Save Changes</button>
-              </div>
-            </form>
+      {/* MODALS */}
+      <AnimatePresence>
+        {/* Create Internship Modal */}
+        {showCreateInternship && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm" onClick={() => setShowCreateInternship(false)}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 dark:border-white/10"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Assign New Student</h2>
+              <form onSubmit={handleCreateInternship} className="flex flex-col gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Student</label>
+                  <select
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    required
+                    value={internshipForm.student}
+                    onChange={(e) => setInternshipForm({ ...internshipForm, student: e.target.value })}
+                  >
+                    <option value="">Select a student</option>
+                    {availableStudents.map((s) => (
+                      <option key={s._id} value={s._id}>{s.name} ({s.email})</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Internship Title</label>
+                  <input
+                    type="text"
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    required
+                    value={internshipForm.title}
+                    onChange={(e) => setInternshipForm({ ...internshipForm, title: e.target.value })}
+                    placeholder="e.g. Frontend React Intern"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                  <textarea
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all min-h-[100px] resize-y"
+                    required
+                    value={internshipForm.description}
+                    onChange={(e) => setInternshipForm({ ...internshipForm, description: e.target.value })}
+                    placeholder="Goals and expectations..."
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Start Date</label>
+                    <input
+                      type="date"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      required
+                      value={internshipForm.startDate}
+                      onChange={(e) => setInternshipForm({ ...internshipForm, startDate: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">End Date</label>
+                    <input
+                      type="date"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      required
+                      value={internshipForm.endDate}
+                      onChange={(e) => setInternshipForm({ ...internshipForm, endDate: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div className="flex gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                  <button type="button" className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl transition-colors" onClick={() => setShowCreateInternship(false)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="flex-1 px-4 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition-all">
+                    Assign Student
+                  </button>
+                </div>
+              </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ===== CREATE ASSIGNMENT MODAL ===== */}
-      {showCreateAssignment && (
-        <div className="modal-overlay" onClick={() => setShowCreateAssignment(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Create Assignment</h2>
-            <form onSubmit={handleCreateAssignment}>
-              <div className="modal-field">
-                <label>Title</label>
-                <input required placeholder="Assignment title" value={assignmentForm.title} onChange={(e) => setAssignmentForm({ ...assignmentForm, title: e.target.value })} />
+        {/* Delete Internship Modal */}
+        {deleteModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm" onClick={() => setDeleteModal(null)}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl p-6 border border-slate-200 dark:border-white/10"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center">
+                <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 text-red-500 text-3xl rounded-full flex items-center justify-center mx-auto mb-4 border border-red-200 dark:border-red-500/30">
+                  ⚠️
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Delete Internship?</h3>
+                <p className="text-slate-600 dark:text-slate-400 mb-6">
+                  Are you sure you want to remove this internship assignment? This cannot be undone.
+                </p>
               </div>
-              <div className="modal-field">
-                <label>Description</label>
-                <textarea placeholder="Detailed instructions..." value={assignmentForm.description} onChange={(e) => setAssignmentForm({ ...assignmentForm, description: e.target.value })} />
+              <div className="flex gap-3">
+                <button className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl transition-colors" onClick={() => setDeleteModal(null)}>
+                  Cancel
+                </button>
+                <button className="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl shadow-lg shadow-red-500/25 transition-all" onClick={handleDeleteInternship}>
+                  🗑️ Delete
+                </button>
               </div>
-              <div className="modal-field">
-                <label>Due Date (Optional)</label>
-                <input type="date" value={assignmentForm.dueDate} onChange={(e) => setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })} />
-              </div>
-              <div className="modal-field">
-                <label>Attachments</label>
-                <FileUpload files={assignmentFiles} setFiles={setAssignmentFiles} />
-              </div>
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => setShowCreateAssignment(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Create Assignment</button>
-              </div>
-            </form>
+            </motion.div>
           </div>
-        </div>
-      )}
-      
-      {/* MacOS Dock Navigation */}
-      <Dock activeTab={activeTab} setActiveTab={setActiveTab} />
+        )}
+
+        {/* Create Assignment Modal */}
+        {showCreateAssignment && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm" onClick={() => setShowCreateAssignment(false)}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">New Assignment</h2>
+              <p className="text-slate-500 mb-6 text-sm">Assigning to <span className="font-semibold text-slate-700 dark:text-slate-300">{selectedInternship?.student?.name}</span></p>
+              <form onSubmit={handleCreateAssignment} className="flex flex-col gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Title</label>
+                  <input
+                    type="text"
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    required
+                    value={assignmentForm.title}
+                    onChange={(e) => setAssignmentForm({ ...assignmentForm, title: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                  <textarea
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all min-h-[120px] resize-y"
+                    required
+                    value={assignmentForm.description}
+                    onChange={(e) => setAssignmentForm({ ...assignmentForm, description: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Due Date (Optional)</label>
+                  <input
+                    type="date"
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    value={assignmentForm.dueDate}
+                    onChange={(e) => setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Reference Files</label>
+                  <FileUpload
+                    onFilesChange={setAssignmentFiles}
+                    multiple={true}
+                    maxFiles={3}
+                    accept=".pdf,.doc,.docx,.txt,.zip,.png,.jpg,.jpeg"
+                  />
+                </div>
+                <div className="flex gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                  <button type="button" className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl transition-colors" onClick={() => setShowCreateAssignment(false)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="flex-1 px-4 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition-all">
+                    Create Assignment
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
