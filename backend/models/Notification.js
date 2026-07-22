@@ -13,7 +13,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['profile_update', 'system', 'assignment', 'chat', 'student_application'],
+      enum: ['profile_update', 'system', 'assignment', 'chat', 'student_application', 'ion_form'],
       default: 'system',
     },
     message: {

@@ -56,6 +56,10 @@ const assignmentSchema = new mongoose.Schema(
       text: { type: String, default: '' },
       files: [fileSchema],
       submittedAt: { type: Date },
+      location: {
+        latitude: { type: Number },
+        longitude: { type: Number },
+      },
     },
   },
   {

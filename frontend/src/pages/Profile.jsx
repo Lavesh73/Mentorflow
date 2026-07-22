@@ -113,7 +113,7 @@ const Profile = () => {
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
         <div className="glass-card p-8 text-center max-w-md w-full">
           <div className="text-4xl mb-4">😕</div>
-          <h2 className="text-xl font-bold text-white mb-2">Profile Not Found</h2>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Profile Not Found</h2>
           <p className="text-slate-600 dark:text-slate-400 mb-6">{error || "The requested user profile doesn't exist."}</p>
           <button className="btn btn-primary" onClick={() => navigate(-1)}>
             Go Back
@@ -176,7 +176,7 @@ const Profile = () => {
 
             <div className="mt-4 flex flex-col sm:flex-row sm:items-end justify-between relative z-10 gap-4">
               <div>
-                <h1 className="text-3xl font-bold text-white">{profileUser.name}</h1>
+                <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{profileUser.name}</h1>
                 <p className="text-primary-400 mt-1">{profileUser.email}</p>
                 <div className="flex gap-2 mt-3">
                   <span className="px-3 py-1 bg-slate-900/80 dark:bg-white/80 dark:bg-slate-800/80 rounded-full text-xs font-medium border border-slate-900/5 dark:border-white/5 capitalize">
@@ -194,15 +194,15 @@ const Profile = () => {
 
             <div className="mt-10 border-t border-slate-900/10 dark:border-white/10 pt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h3 className="text-lg font-semibold text-white mb-4">About</h3>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">About</h3>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Account Status</p>
-                    <p className="text-white capitalize">{profileUser.status}</p>
+                    <span className="text-sm text-slate-600 dark:text-slate-400 block mb-1">Status</span>
+                    <p className="text-slate-900 dark:text-white capitalize">{profileUser.status}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Member Since</p>
-                    <p className="text-white">{joinDate}</p>
+                    <span className="text-sm text-slate-600 dark:text-slate-400 block mb-1">Joined</span>
+                    <p className="text-slate-900 dark:text-white">{joinDate}</p>
                   </div>
                 </div>
               </div>
@@ -210,7 +210,7 @@ const Profile = () => {
               <div>
                 {isOwnProfile && (
                   <div className="bg-slate-900/5 dark:bg-white/5 rounded-xl p-5 border border-slate-900/10 dark:border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-2">Account Settings</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-2">Account Settings</h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
                       Manage your personal information and preferences.
                     </p>

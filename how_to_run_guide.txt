@@ -1,0 +1,71 @@
+
+
+=========================================
+STEP 1: 
+=========================================
+Before we start building, we need our toolbox!
+
+1. Download Visual Studio Code (VS Code)
+- Go to Google and search for "Download VS Code".
+- Click on the first link and download it for your computer (Windows, Mac, or Linux).
+- Install it by clicking "Next, Next, Finish".
+
+2. Download Node.js
+- Go to Google and search for "Download Node.js".
+- Click the button that says "LTS" (which means it's super safe and ready).
+- Install it by clicking "Next, Next, Finish".
+
+
+=========================================
+STEP 2: 
+=========================================
+
+1. Open the "Visual Studio Code" app you just installed.
+2. At the top left, click on "File", then click "Open Folder".
+3. Find your folder named "MentorFlow" (the one with all your code) and open it.
+
+
+=========================================
+STEP 3: 
+=========================================
+
+
+1. At the top of VS Code, click on "Terminal" and then click "New Terminal". A black box will pop up at the bottom.
+2. In that black box, type this magic spell exactly and press Enter:
+   cd backend
+
+3. Now, type this spell and press Enter:
+   npm install
+
+4. Finally, type this to up:
+   npm run dev
+
+
+=========================================
+STEP 4: 
+=========================================
+
+
+1. We need a SECOND black box. Right next to your current terminal box, look for a little "+" (plus) button and click it to open a new one.
+2. In this new black box, type this and press Enter:
+   cd frontend
+
+3. Type this and press Enter:
+   npm install
+
+4. Finally, type this:
+   npm run dev
+  
+
+
+=========================================
+STEP 5: 
+=========================================
+Look at the black box from Step 4. It will show a link that looks like this:
+http://localhost:5173 
+(or something similar).
+
+1. Hold the "Ctrl" button on your keyboard and click that link.
+2. Your web browser (like Google Chrome) will pop open.
+
+

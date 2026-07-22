@@ -67,7 +67,7 @@ export const register = async (req, res) => {
       });
     }
 
-    const { name, email, password, role, adminKey, ...proformaFields } = req.body;
+    const { name, email, password, role, adminKey, location, ...proformaFields } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -93,6 +93,7 @@ export const register = async (req, res) => {
         name,
         email,
         password,
+        location,
         ...proformaFields
       });
 
@@ -430,7 +431,7 @@ export const uploadProfilePicture = async (req, res) => {
  */
 export const updateProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).select('+password');
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
@@ -443,15 +444,21 @@ export const updateProfile = async (req, res) => {
 
     // Check current password if updating password
     if (newPassword) {
-      if (!currentPassword) {
-        return res.status(400).json({ success: false, message: 'Please provide current password to set a new password' });
+      if (user.authProvider === 'google' && !user.password) {
+        // User logged in via Google and hasn't set a password yet, allow setting without current
+        user.password = newPassword;
+        passwordChanged = true;
+      } else {
+        if (!currentPassword) {
+          return res.status(400).json({ success: false, message: 'Please provide current password to set a new password' });
+        }
+        const isMatch = await user.matchPassword(currentPassword);
+        if (!isMatch) {
+          return res.status(401).json({ success: false, message: 'Invalid current password' });
+        }
+        user.password = newPassword;
+        passwordChanged = true;
       }
-      const isMatch = await user.matchPassword(currentPassword);
-      if (!isMatch) {
-        return res.status(401).json({ success: false, message: 'Invalid current password' });
-      }
-      user.password = newPassword;
-      passwordChanged = true;
     }
 
     // Update name/email
@@ -486,6 +493,27 @@ export const updateProfile = async (req, res) => {
             message,
           });
         }
+      }
+    } else if (user.role === 'mentor' && (nameChanged || passwordChanged)) {
+      // If mentor changed name/password, notify admins
+      const admins = await User.find({ role: 'admin' });
+      let message = `Mentor ${oldName} updated their profile.`;
+      if (nameChanged && passwordChanged) {
+        message = `Mentor ${oldName} changed their username to ${name} and updated their password.`;
+      } else if (nameChanged) {
+        message = `Mentor ${oldName} changed their username to ${name}.`;
+      } else if (passwordChanged) {
+        message = `Mentor ${user.name} changed their password.`;
+      }
+
+      const notifications = admins.map(admin => ({
+        recipient: admin._id,
+        sender: user._id,
+        type: 'profile_update',
+        message,
+      }));
+      if (notifications.length > 0) {
+        await Notification.insertMany(notifications);
       }
     }
 

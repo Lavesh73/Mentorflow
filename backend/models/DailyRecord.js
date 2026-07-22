@@ -32,6 +32,10 @@ const dailyRecordSchema = new mongoose.Schema(
         mimetype: { type: String },
       },
     ],
+    location: {
+      latitude: { type: Number },
+      longitude: { type: Number },
+    },
   },
   {
     timestamps: true,

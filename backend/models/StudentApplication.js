@@ -106,6 +106,10 @@ const studentApplicationSchema = new mongoose.Schema(
       },
       default: 'pending',
     },
+    location: {
+      latitude: { type: Number },
+      longitude: { type: Number },
+    },
   },
   {
     timestamps: true,

@@ -97,14 +97,25 @@ const Navbar = () => {
                       <motion.div
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute top-full right-0 mt-3 w-80 max-h-96 overflow-y-auto rounded-xl glass-strong shadow-2xl shadow-slate-200/50 dark:shadow-black/50 p-4 border border-slate-900/10 dark:border-white/10 z-50"
+                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        className="absolute top-full right-0 mt-3 w-80 max-h-96 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/50 dark:shadow-black/50 p-4 border border-slate-900/10 dark:border-white/10 z-50"
                       >
                         <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-900/10 dark:border-white/10">
                           <HiSparkles className="w-5 h-5 text-primary-400" />
                           <span className="text-sm font-semibold text-slate-900 dark:text-white">Gemini AI</span>
-                          {geminiLoading && (
+                          {geminiLoading ? (
                             <span className="ml-auto w-4 h-4 border-2 border-primary-500/30 border-t-primary-500 rounded-full animate-spin"></span>
+                          ) : (
+                            <button
+                              onClick={() => {
+                                setGeminiResult('');
+                                setIsSearchExpanded(false);
+                              }}
+                              className="ml-auto p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                              <HiX className="w-4 h-4" />
+                            </button>
                           )}
                         </div>
                         <div className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
@@ -254,14 +265,25 @@ const Navbar = () => {
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
                           exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
                           className="overflow-hidden"
                         >
-                          <div className="mt-2 p-3 bg-slate-100/5 dark:bg-slate-900/5 dark:bg-white/5 rounded-lg border border-slate-900/10 dark:border-white/10 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
-                            <div className="flex items-center gap-2 mb-2">
+                          <div className="mt-2 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-900/10 dark:border-white/10 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap shadow-lg">
+                            <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-900/10 dark:border-white/10">
                               <HiSparkles className="w-4 h-4 text-primary-400" />
                               <span className="font-semibold text-slate-900 dark:text-white">Gemini AI</span>
-                              {geminiLoading && (
+                              {geminiLoading ? (
                                 <span className="ml-auto w-3 h-3 border-2 border-primary-500/30 border-t-primary-500 rounded-full animate-spin"></span>
+                              ) : (
+                                <button
+                                  onClick={() => {
+                                    setGeminiResult('');
+                                    setSearchQuery('');
+                                  }}
+                                  className="ml-auto p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+                                >
+                                  <HiX className="w-4 h-4" />
+                                </button>
                               )}
                             </div>
                             {geminiLoading ? 'Thinking...' : geminiResult}
@@ -301,10 +323,16 @@ const Navbar = () => {
       </AnimatePresence>
 
       {/* Close dropdown when clicking outside */}
-      {profileDropdownOpen && (
+      {(profileDropdownOpen || (isSearchExpanded && geminiResult)) && (
         <div
           className="fixed inset-0 z-30"
-          onClick={() => setProfileDropdownOpen(false)}
+          onClick={() => {
+            setProfileDropdownOpen(false);
+            if (isSearchExpanded && geminiResult) {
+              setGeminiResult('');
+              setIsSearchExpanded(false);
+            }
+          }}
         />
       )}
     </nav>

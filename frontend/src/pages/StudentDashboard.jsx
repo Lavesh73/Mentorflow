@@ -10,6 +10,7 @@ import DailyRecordTab from '../components/DailyRecordTab';
 import NotificationsTab from '../components/NotificationsTab';
 import StudentAnalytics from '../components/StudentAnalytics';
 import { LightRays } from '../components/ui/light-rays';
+import { getLocation } from '../utils/getLocation';
 import './dashboard.css';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -78,8 +79,18 @@ const StudentDashboard = () => {
     if (!showSubmitModal) return;
 
     try {
+      let location;
+      try {
+        location = await getLocation();
+      } catch (locErr) {
+        toast.error(locErr.message || "Location is required to submit assignments.");
+        return;
+      }
+
       const formData = new FormData();
       formData.append('text', submissionText);
+      formData.append('latitude', location.latitude);
+      formData.append('longitude', location.longitude);
       submissionFiles.forEach((f) => formData.append('files', f));
 
       await api.put(`/assignments/${showSubmitModal._id}/submit`, formData, {

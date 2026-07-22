@@ -5,6 +5,7 @@ import { Calendar as CalendarIcon, Upload, CheckCircle2, X } from 'lucide-react'
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { getLocation } from '../utils/getLocation';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
@@ -134,7 +135,7 @@ const DailyRecordTab = ({ internships, role }) => {
                       hasRecord
                         ? 'bg-green-500/10 border-green-500/30 text-green-400'
                         : today && role === 'student'
-                        ? 'bg-primary-500/20 border-primary-500/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]'
+                        ? 'bg-primary-500/20 border-primary-500/50 text-slate-900 dark:text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]'
                         : isFuture
                         ? 'bg-slate-100/30 dark:bg-slate-900/30 border-transparent text-slate-600 cursor-not-allowed'
                         : 'bg-slate-900/50 dark:bg-white/50 dark:bg-slate-800/50 border-slate-900/5 dark:border-white/5 text-slate-700 dark:text-slate-300 hover:border-slate-900/20 dark:border-white/20 hover:bg-slate-700/50'
@@ -203,8 +204,8 @@ const DailyRecordTab = ({ internships, role }) => {
 
               <div className="space-y-4">
                 {viewRecord.content && (
-                  <div className="bg-slate-900/50 dark:bg-white/50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-900/5 dark:border-white/5">
-                    <p className="text-white whitespace-pre-wrap">{viewRecord.content}</p>
+                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <p className="text-slate-900 dark:text-white whitespace-pre-wrap">{viewRecord.content}</p>
                   </div>
                 )}
 
@@ -267,10 +268,21 @@ const SubmitRecordModal = ({ internshipId, onClose, onSuccess }) => {
 
     setSubmitting(true);
     try {
+      let location;
+      try {
+        location = await getLocation();
+      } catch (locErr) {
+        toast.error(locErr.message || "Location is required to submit daily records.");
+        setSubmitting(false);
+        return;
+      }
+
       const formData = new FormData();
       formData.append('internshipId', internshipId);
       formData.append('date', new Date().toISOString());
       formData.append('content', content);
+      formData.append('latitude', location.latitude);
+      formData.append('longitude', location.longitude);
       
       files.forEach((f) => {
         formData.append('files', f);

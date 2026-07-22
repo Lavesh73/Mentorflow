@@ -8,7 +8,7 @@ import Internship from '../models/Internship.js';
  */
 export const submitRecord = async (req, res) => {
   try {
-    const { internshipId, content, date } = req.body;
+    const { internshipId, content, date, latitude, longitude } = req.body;
 
     if (!internshipId || !date) {
       return res.status(400).json({ success: false, message: 'Internship ID and date are required' });
@@ -38,6 +38,15 @@ export const submitRecord = async (req, res) => {
       }));
     }
 
+    // Parse location
+    let location = undefined;
+    if (latitude && longitude) {
+      location = {
+        latitude: parseFloat(latitude),
+        longitude: parseFloat(longitude),
+      };
+    }
+
     // Check if record already exists for this date
     let record = await DailyRecord.findOne({
       internship: internshipId,
@@ -51,6 +60,9 @@ export const submitRecord = async (req, res) => {
       if (attachments.length > 0) {
         record.attachments = [...record.attachments, ...attachments];
       }
+      if (location) {
+        record.location = location;
+      }
       await record.save();
     } else {
       // Create new record
@@ -61,6 +73,7 @@ export const submitRecord = async (req, res) => {
         date: targetDate,
         content: content || '',
         attachments,
+        location,
       });
     }
 

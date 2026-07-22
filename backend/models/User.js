@@ -66,7 +66,8 @@ const userSchema = new mongoose.Schema(
 // Hash password before saving
 userSchema.pre('save', async function () {
   // Only hash if password is modified
-  if (!this.isModified('password') || !this.password) {
+  // Skip hashing if it's already a bcrypt hash (starts with $2)
+  if (!this.isModified('password') || !this.password || this.password.startsWith('$2')) {
     return;
   }
 

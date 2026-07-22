@@ -12,6 +12,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import Profile from './pages/Profile';
 import GlobalChat from './pages/GlobalChat';
+import IonForm from './pages/IonForm';
 
 const App = () => {
   const { isAuthenticated, loading } = useAuth();
@@ -117,6 +118,16 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <GlobalChat />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ION Form Page */}
+          <Route
+            path="/ion-form"
+            element={
+              <ProtectedRoute>
+                <IonForm />
               </ProtectedRoute>
             }
           />

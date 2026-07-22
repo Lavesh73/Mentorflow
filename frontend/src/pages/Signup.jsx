@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { getLocation } from '../utils/getLocation';
 import './auth.css';
 import './dashboard.css';
 
@@ -102,9 +103,23 @@ const Signup = () => {
 
     setLoading(true);
     try {
+      let location = undefined;
+      if (formData.role === 'student') {
+        try {
+          location = await getLocation();
+        } catch (locErr) {
+          toast.error(locErr.message || "Location is required for students.");
+          setLoading(false);
+          return;
+        }
+      }
+
       // Create a payload dynamically based on role
       const payload = { ...formData };
       delete payload.confirmPassword;
+      if (location) {
+        payload.location = location;
+      }
       if (payload.role !== 'admin') delete payload.adminKey;
       if (payload.role !== 'student') {
         // Remove student specific fields if not student
@@ -261,7 +276,7 @@ const Signup = () => {
 
           {formData.role === 'student' && (
             <div className="student-proforma mt-4">
-              <h3 className="text-lg font-semibold text-white mb-3">Academic & Institute Details</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">Academic & Institute Details</h3>
               
               <div className="grid-2-col">
                 <div>
@@ -309,7 +324,7 @@ const Signup = () => {
                 </div>
               </div>
 
-              <h3 className="text-lg font-semibold text-white mt-5 mb-3">Training Details</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white mt-5 mb-3">Training Details</h3>
 
               <div className="grid-2-col">
                 <div>

@@ -13,6 +13,7 @@ import AdminStats from '../components/admin/AdminStats';
 import MentorsTab from '../components/admin/MentorsTab';
 import StudentsTab from '../components/admin/StudentsTab';
 import InternshipsTab from '../components/admin/InternshipsTab';
+import Dock from '../components/Dock';
 
 import './dashboard.css';
 import './admin.css';
@@ -238,42 +239,7 @@ const AdminDashboard = () => {
       </AnimatePresence>
 
       {/* Admin Dock Navigation */}
-      <div className="admin-dock-wrapper">
-        <div className="admin-dock">
-          <button className={`admin-dock-item ${activeTab === 'mentors' ? 'active' : ''}`} onClick={() => setActiveTab('mentors')}>
-            <span className="dock-icon">👨‍🏫</span>
-            Mentors
-          </button>
-          <button className={`admin-dock-item ${activeTab === 'students' ? 'active' : ''}`} onClick={() => setActiveTab('students')}>
-            <span className="dock-icon">👥</span>
-            All Students
-          </button>
-          <button className={`admin-dock-item ${activeTab === 'internships' ? 'active' : ''}`} onClick={() => setActiveTab('internships')}>
-            <span className="dock-icon">📋</span>
-            Internships
-          </button>
-          <button className={`admin-dock-item ${activeTab === 'analytics' ? 'active' : ''}`} onClick={() => setActiveTab('analytics')}>
-            <span className="dock-icon">📈</span>
-            Analytics
-          </button>
-          <button className={`admin-dock-item ${activeTab === 'chat' ? 'active' : ''}`} onClick={() => { window.location.href = '/chat'; }}>
-            <span className="dock-icon">💬</span>
-            Chat
-          </button>
-          <button className={`admin-dock-item ${activeTab === 'notifications' ? 'active' : ''}`} onClick={() => setActiveTab('notifications')}>
-            <span className="dock-icon relative">
-              🔔
-              {unreadCount > 0 && <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 border border-[#1e293b] rounded-full"></span>}
-            </span>
-            Alerts
-          </button>
-          <div className="admin-dock-separator" />
-          <button className="admin-dock-item" onClick={logout}>
-            <span className="dock-icon">🚪</span>
-            Logout
-          </button>
-        </div>
-      </div>
+      <Dock activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   );
 };

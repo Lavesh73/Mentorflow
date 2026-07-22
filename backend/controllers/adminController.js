@@ -339,22 +339,13 @@ export const updateApplicationStatus = async (req, res) => {
       const existingUser = await User.findOne({ email: application.email });
       if (!existingUser) {
         // Create user from application data
-        // Notice we pass the already hashed password, we must prevent User model pre-save hook from re-hashing it.
-        // Wait, User model hashes password IF modified. But if we supply hashed password in User.create, the pre-save hook 
-        // will hash it AGAIN. We can bypass by using insertMany or updateOne, or just let it hash a random password 
-        // and update with the known hash.
-        
-        const user = new User({
+        await User.create({
           name: application.name,
           email: application.email,
+          password: application.password, // Pre-hashed, handled safely by User model hook
           role: 'student',
           status: 'active'
         });
-        // we can set the password manually without triggering the hook by using save with options? No, the hook still runs.
-        // actually, let's just do an update operation to set the hashed password.
-        
-        await user.save({ validateBeforeSave: false }); 
-        await User.updateOne({ _id: user._id }, { $set: { password: application.password } });
         
         message = 'Application approved and user account created';
       } else {

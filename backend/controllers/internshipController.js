@@ -2,6 +2,7 @@ import Internship from '../models/Internship.js';
 import User from '../models/User.js';
 import Assignment from '../models/Assignment.js';
 import DailyRecord from '../models/DailyRecord.js';
+import Message from '../models/Message.js';
 
 /**
  * @desc    Create a new internship (assign student to mentor)
@@ -179,6 +180,13 @@ export const deleteInternship = async (req, res) => {
     if (internship.mentor.toString() !== req.user._id.toString()) {
       return res.status(403).json({ success: false, message: 'Only the assigned mentor can delete this internship' });
     }
+
+    // Cascade delete related records
+    await Promise.all([
+      Assignment.deleteMany({ internship: req.params.id }),
+      DailyRecord.deleteMany({ internship: req.params.id }),
+      Message.deleteMany({ internship: req.params.id }),
+    ]);
 
     await Internship.findByIdAndDelete(req.params.id);
 

@@ -14,6 +14,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import geminiRoutes from './routes/geminiRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
+import ionRoutes from './routes/ionRoutes.js';
 import http from 'http';
 import { Server } from 'socket.io';
 
@@ -125,6 +126,9 @@ app.use('/api/gemini', geminiRoutes);
 
 // Chat routes
 app.use('/api/chat', chatRoutes);
+
+// ION forms routes
+app.use('/api/ion', ionRoutes);
 
 // ---------------------
 // Error Handling

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { io } from 'socket.io-client';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -181,7 +182,13 @@ const GlobalChat = () => {
   });
 
   return (
-    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-50 dark:bg-surface-950">
+    <motion.div 
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -15 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
+      className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-50 dark:bg-surface-950"
+    >
       
       {/* Sidebar */}
       <div className="w-80 md:w-96 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-white/10 flex flex-col shrink-0 transition-colors">
@@ -470,7 +477,7 @@ const GlobalChat = () => {
       
       {/* Show Dock */}
       <Dock activeTab="chat" />
-    </div>
+    </motion.div>
   );
 };
 
