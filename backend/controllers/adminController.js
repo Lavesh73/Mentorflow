@@ -46,6 +46,50 @@ export const getAllMentors = async (req, res) => {
 };
 
 /**
+ * @desc    Create a new mentor
+ * @route   POST /api/admin/mentors
+ * @access  Private (Admin)
+ */
+export const createMentor = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ success: false, message: 'Name, email, and password are required' });
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({ success: false, message: 'Email already exists' });
+    }
+
+    const mentor = await User.create({
+      name,
+      email,
+      password,
+      role: 'mentor',
+      status: 'active'
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Mentor created successfully',
+      data: {
+        mentor: {
+          _id: mentor._id,
+          name: mentor.name,
+          email: mentor.email,
+          role: mentor.role
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Create Mentor Error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to create mentor' });
+  }
+};
+
+/**
  * @desc    Get all students for a specific mentor, including report submission status
  * @route   GET /api/admin/mentors/:mentorId
  * @access  Private (Admin)

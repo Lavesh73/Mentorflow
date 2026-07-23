@@ -5,7 +5,7 @@ import api from '../../services/api';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
-const MentorsTab = ({ mentors, loading }) => {
+const MentorsTab = ({ mentors, loading, setActiveTab }) => {
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [mentorStudents, setMentorStudents] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
@@ -34,10 +34,17 @@ const MentorsTab = ({ mentors, loading }) => {
   if (!selectedMentor) {
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-        <h2 className="text-white text-lg mb-4 font-semibold">
-          All Mentors ({mentors.length})
-        </h2>
-
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-slate-900 dark:text-white text-lg font-bold m-0">
+            All Mentors ({mentors.length})
+          </h2>
+          <button
+            className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg shadow-md transition-colors font-medium text-sm"
+            onClick={() => setActiveTab('add-mentor')}
+          >
+            + Add Mentor
+          </button>
+        </div>
         {loading ? (
           <div className="empty-state">
             <p>Loading mentors...</p>

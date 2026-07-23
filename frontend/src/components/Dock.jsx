@@ -22,6 +22,8 @@ const Dock = ({ activeTab, setActiveTab }) => {
         { id: 'mentors', label: 'Mentors', icon: '👨‍🏫' },
         { id: 'students', label: 'All Students', icon: '👥' },
         { id: 'internships', label: 'Internships', icon: '📋' },
+        { id: 'add-intern', label: 'Add Intern', icon: '➕' },
+        { id: 'add-mentor', label: 'Add Mentor', icon: '👨‍🏫' },
         { id: 'analytics', label: 'Analytics', icon: '📈' },
         { id: 'chat', label: 'Chat', icon: '💬' },
         { id: 'notifications', label: 'Alerts', icon: '🔔' },

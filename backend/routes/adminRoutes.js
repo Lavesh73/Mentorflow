@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getAllMentors,
+  createMentor,
   getMentorStudents,
   getAllStudents,
   removeStudent,
@@ -20,6 +21,11 @@ router.use(authorize('admin'));
 // @desc    Get all mentors with student counts
 // @access  Private (Admin)
 router.get('/mentors', getAllMentors);
+
+// @route   POST /api/admin/mentors
+// @desc    Create a new mentor
+// @access  Private (Admin)
+router.post('/mentors', createMentor);
 
 // @route   GET /api/admin/mentors/:mentorId
 // @desc    Get a mentor's students with report status

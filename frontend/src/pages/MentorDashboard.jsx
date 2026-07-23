@@ -18,21 +18,16 @@ const MentorDashboard = () => {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('students');
   const [internships, setInternships] = useState([]);
-  const [availableStudents, setAvailableStudents] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Modal states
-  const [showCreateInternship, setShowCreateInternship] = useState(false);
   const [showEditInternship, setShowEditInternship] = useState(null);
   const [showCreateAssignment, setShowCreateAssignment] = useState(false);
   const [deleteModal, setDeleteModal] = useState(null);
 
   // Form states
-  const [internshipForm, setInternshipForm] = useState({
-    student: '', title: '', description: '', startDate: '', endDate: '',
-  });
   const [assignmentForm, setAssignmentForm] = useState({
     title: '', description: '', dueDate: '',
   });
@@ -50,16 +45,6 @@ const MentorDashboard = () => {
     }
   };
 
-  // Fetch available students
-  const fetchStudents = async () => {
-    try {
-      const res = await api.get('/internships/students/available');
-      setAvailableStudents(res.data.data.students);
-    } catch (err) {
-      console.error('Failed to fetch students:', err);
-    }
-  };
-
   // Fetch assignments for selected internship
   const fetchAssignments = async (internshipId) => {
     try {
@@ -72,7 +57,6 @@ const MentorDashboard = () => {
 
   useEffect(() => {
     fetchInternships();
-    fetchStudents();
 
     if (window.location.hash) {
       const hashTab = window.location.hash.substring(1);
@@ -89,21 +73,6 @@ const MentorDashboard = () => {
       fetchAssignments(selectedInternship._id);
     }
   }, [selectedInternship]);
-
-  // Create internship
-  const handleCreateInternship = async (e) => {
-    e.preventDefault();
-    try {
-      await api.post('/internships', internshipForm);
-      toast.success('Internship created!');
-      setShowCreateInternship(false);
-      setInternshipForm({ student: '', title: '', description: '', startDate: '', endDate: '' });
-      fetchInternships();
-      fetchStudents();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to create internship');
-    }
-  };
 
   // Update internship
   const handleUpdateInternship = async (e) => {
@@ -208,9 +177,6 @@ const MentorDashboard = () => {
                   <h2 className="text-slate-900 dark:text-white text-lg font-bold m-0">
                     Students ({internships.length})
                   </h2>
-                  <button className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg shadow-md transition-colors font-medium text-sm" onClick={() => setShowCreateInternship(true)}>
-                    + Add Internship
-                  </button>
                 </div>
 
                 {loading ? (
@@ -225,9 +191,6 @@ const MentorDashboard = () => {
                   <div className="empty-state">
                     <div className="text-5xl mb-2">🎓</div>
                     <p>No students assigned yet.</p>
-                    <button className="px-4 py-2 mt-4 bg-primary-500/10 text-primary-600 dark:text-primary-400 font-semibold rounded-lg hover:bg-primary-500/20 transition-colors" onClick={() => setShowCreateInternship(true)}>
-                      Assign a Student
-                    </button>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -407,87 +370,6 @@ const MentorDashboard = () => {
 
       {/* MODALS */}
       <AnimatePresence>
-        {/* Create Internship Modal */}
-        {showCreateInternship && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm" onClick={() => setShowCreateInternship(false)}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 dark:border-white/10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Assign New Student</h2>
-              <form onSubmit={handleCreateInternship} className="flex flex-col gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Student</label>
-                  <select
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                    required
-                    value={internshipForm.student}
-                    onChange={(e) => setInternshipForm({ ...internshipForm, student: e.target.value })}
-                  >
-                    <option value="">Select a student</option>
-                    {availableStudents.map((s) => (
-                      <option key={s._id} value={s._id}>{s.name} ({s.email})</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Internship Title</label>
-                  <input
-                    type="text"
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                    required
-                    value={internshipForm.title}
-                    onChange={(e) => setInternshipForm({ ...internshipForm, title: e.target.value })}
-                    placeholder="e.g. Frontend React Intern"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
-                  <textarea
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all min-h-[100px] resize-y"
-                    required
-                    value={internshipForm.description}
-                    onChange={(e) => setInternshipForm({ ...internshipForm, description: e.target.value })}
-                    placeholder="Goals and expectations..."
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Start Date</label>
-                    <input
-                      type="date"
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                      required
-                      value={internshipForm.startDate}
-                      onChange={(e) => setInternshipForm({ ...internshipForm, startDate: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">End Date</label>
-                    <input
-                      type="date"
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                      required
-                      value={internshipForm.endDate}
-                      onChange={(e) => setInternshipForm({ ...internshipForm, endDate: e.target.value })}
-                    />
-                  </div>
-                </div>
-                <div className="flex gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
-                  <button type="button" className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl transition-colors" onClick={() => setShowCreateInternship(false)}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="flex-1 px-4 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition-all">
-                    Assign Student
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
 
         {/* Delete Internship Modal */}
         {deleteModal && (

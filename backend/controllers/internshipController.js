@@ -22,22 +22,34 @@ export const createInternship = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Selected user is not a student' });
     }
 
+    let mentorId = req.user._id;
+    if (req.user.role === 'admin') {
+      if (!req.body.mentor) {
+        return res.status(400).json({ success: false, message: 'Mentor is required' });
+      }
+      const mentorUser = await User.findById(req.body.mentor);
+      if (!mentorUser || mentorUser.role !== 'mentor') {
+        return res.status(400).json({ success: false, message: 'Selected mentor is invalid' });
+      }
+      mentorId = req.body.mentor;
+    }
+
     // Check if this student already has an active internship with this mentor
     const existing = await Internship.findOne({
       student,
-      mentor: req.user._id,
+      mentor: mentorId,
       status: 'active',
     });
     if (existing) {
       return res.status(409).json({
         success: false,
-        message: 'This student already has an active internship with you',
+        message: 'This student already has an active internship with the selected mentor',
       });
     }
 
     const internship = await Internship.create({
       student,
-      mentor: req.user._id,
+      mentor: mentorId,
       title,
       description,
       startDate,
