@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
@@ -18,7 +18,7 @@ const ChatPanel = ({ internshipId }) => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async () => {
     if (!internshipId) return;
     try {
       const res = await api.get(`/messages/${internshipId}?limit=100`);
@@ -26,14 +26,14 @@ const ChatPanel = ({ internshipId }) => {
     } catch (err) {
       console.error('Failed to fetch messages:', err);
     }
-  };
+  }, [internshipId]);
 
   useEffect(() => {
     fetchMessages();
     // Poll every 3 seconds
     intervalRef.current = setInterval(fetchMessages, 3000);
     return () => clearInterval(intervalRef.current);
-  }, [internshipId]);
+  }, [fetchMessages]);
 
   useEffect(() => {
     scrollToBottom();

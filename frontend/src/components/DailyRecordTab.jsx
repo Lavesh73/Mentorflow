@@ -1,42 +1,39 @@
-import { useState, useEffect } from 'react';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, isToday } from 'date-fns';
+import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar as CalendarIcon, Upload, CheckCircle2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
-import { useAuth } from '../context/AuthContext';
 import { getLocation } from '../utils/getLocation';
+import LocationDisplay from './LocationDisplay';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
-const DailyRecordTab = ({ internships, role }) => {
-  const { user } = useAuth();
-  const [selectedInternship, setSelectedInternship] = useState(internships[0]?._id || '');
+const DailyRecordTab = ({ internship, isMentor }) => {
+  const role = isMentor ? 'mentor' : 'student';
   const [records, setRecords] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
   
   // Modals
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [viewRecord, setViewRecord] = useState(null);
 
-  useEffect(() => {
-    if (selectedInternship) {
-      fetchRecords();
-    }
-  }, [selectedInternship]);
-
-  const fetchRecords = async () => {
-    setLoading(true);
+  const fetchRecords = useCallback(async () => {
     try {
-      const res = await api.get(`/records/${selectedInternship}`);
+      const res = await api.get(`/records/${internship._id}`);
       setRecords(res.data.data);
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load daily records');
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [internship?._id]);
+
+  useEffect(() => {
+    if (internship?._id) {
+      fetchRecords();
+    }
+  }, [internship, fetchRecords]);
 
   const daysInMonth = eachDayOfInterval({
     start: startOfMonth(currentDate),
@@ -60,25 +57,7 @@ const DailyRecordTab = ({ internships, role }) => {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Internship Selector */}
-      {role === 'mentor' && internships.length > 0 && (
-        <div className="flex gap-4 items-center bg-slate-100/50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-900/5 dark:border-white/5">
-          <span className="text-sm text-slate-600 dark:text-slate-400 font-medium">Select Student:</span>
-          <select
-            className="input flex-1 max-w-xs bg-white dark:bg-slate-800"
-            value={selectedInternship}
-            onChange={(e) => setSelectedInternship(e.target.value)}
-          >
-            {internships.map((intern) => (
-              <option key={intern._id} value={intern._id}>
-                {intern.student?.name} - {intern.title}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {!selectedInternship ? (
+      {!internship ? (
         <div className="empty-state">Select an internship to view records.</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -182,14 +161,22 @@ const DailyRecordTab = ({ internships, role }) => {
       )}
 
       {/* View Record Modal */}
-      <AnimatePresence>
-        {viewRecord && (
-          <div className="modal-overlay" onClick={() => setViewRecord(null)}>
-            <motion.div
+      {createPortal(
+        <AnimatePresence>
+          {viewRecord && (
+            <motion.div 
+              key="view-modal-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="modal-overlay" 
+              onClick={() => setViewRecord(null)}
+            >
+              <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="modal-content max-w-lg"
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-between items-center mb-6 border-b border-slate-900/10 dark:border-white/10 pb-4">
@@ -230,17 +217,27 @@ const DailyRecordTab = ({ internships, role }) => {
                     </div>
                   </div>
                 )}
+                
+                {viewRecord.location?.latitude && viewRecord.location?.longitude && (
+                  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                    <h4 className="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Location</h4>
+                    <LocationDisplay latitude={viewRecord.location.latitude} longitude={viewRecord.location.longitude} />
+                  </div>
+                )}
               </div>
             </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+          </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
       {/* Submit Record Modal */}
-      <AnimatePresence>
-        {showSubmitModal && (
-          <SubmitRecordModal
-            internshipId={selectedInternship}
+      {createPortal(
+        <AnimatePresence>
+          {showSubmitModal && (
+            <SubmitRecordModal
+            internshipId={internship._id}
             onClose={() => setShowSubmitModal(false)}
             onSuccess={() => {
               setShowSubmitModal(false);
@@ -248,8 +245,10 @@ const DailyRecordTab = ({ internships, role }) => {
               toast.success('Daily record submitted!');
             }}
           />
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 };
@@ -293,18 +292,26 @@ const SubmitRecordModal = ({ internshipId, onClose, onSuccess }) => {
       });
       onSuccess();
     } catch (err) {
+      console.error(err);
       toast.error('Failed to submit record');
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <motion.div 
+      key="submit-modal-overlay"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="modal-overlay" 
+      onClick={onClose}
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="modal-content max-w-lg w-full"
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-6">
@@ -352,7 +359,7 @@ const SubmitRecordModal = ({ internshipId, onClose, onSuccess }) => {
           </div>
         </form>
       </motion.div>
-    </div>
+    </motion.div>
   );
 };
 

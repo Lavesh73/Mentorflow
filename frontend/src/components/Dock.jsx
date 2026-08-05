@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
-import { Users, CalendarDays, FileText, MessageCircle, Bell, User, BarChart2 } from 'lucide-react';
+
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -32,7 +32,7 @@ const Dock = ({ activeTab, setActiveTab }) => {
     
     // Mentor/Student items
     const items = [
-      { id: 'students', label: user?.role === 'mentor' ? 'Students' : 'Internship', icon: '👥' },
+      { id: user?.role === 'mentor' ? 'students' : 'internship', label: user?.role === 'mentor' ? 'Students' : 'Internship', icon: '👥' },
       { id: 'records', label: 'Daily Records', icon: '📅' },
       { id: 'assignments', label: 'Assignments', icon: '📝' },
       { id: 'chat', label: 'Chat', icon: '💬' },
@@ -43,7 +43,6 @@ const Dock = ({ activeTab, setActiveTab }) => {
     }
     
     items.push(
-      { id: 'analytics', label: 'Analytics', icon: '📈' },
       { id: 'notices', label: 'Notices', icon: '🔔' }
     );
     

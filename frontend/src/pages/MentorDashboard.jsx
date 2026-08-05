@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -9,6 +8,7 @@ import FileUpload from '../components/FileUpload';
 import Dock from '../components/Dock';
 import DailyRecordTab from '../components/DailyRecordTab';
 import NotificationsTab from '../components/NotificationsTab';
+import LocationDisplay from '../components/LocationDisplay';
 import { LightRays } from '../components/ui/light-rays';
 import './dashboard.css';
 
@@ -39,6 +39,7 @@ const MentorDashboard = () => {
       const res = await api.get('/internships');
       setInternships(res.data.data.internships);
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load internships');
     } finally {
       setLoading(false);
@@ -74,24 +75,6 @@ const MentorDashboard = () => {
     }
   }, [selectedInternship]);
 
-  // Update internship
-  const handleUpdateInternship = async (e) => {
-    e.preventDefault();
-    try {
-      await api.put(`/internships/${showEditInternship._id}`, {
-        title: showEditInternship.title,
-        description: showEditInternship.description,
-        startDate: showEditInternship.startDate,
-        endDate: showEditInternship.endDate,
-        status: showEditInternship.status,
-      });
-      toast.success('Internship updated!');
-      setShowEditInternship(null);
-      fetchInternships();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update');
-    }
-  };
 
   // Delete internship
   const handleDeleteInternship = async () => {
@@ -102,6 +85,7 @@ const MentorDashboard = () => {
       setDeleteModal(null);
       fetchInternships();
     } catch (err) {
+      console.error(err);
       toast.error('Failed to delete');
     }
   };
@@ -140,13 +124,12 @@ const MentorDashboard = () => {
       toast.success(`Assignment marked as ${status}`);
       fetchAssignments(selectedInternship._id);
     } catch (err) {
+      console.error(err);
       toast.error('Failed to update assignment');
     }
   };
 
   const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
-  const toInputDate = (d) => d ? new Date(d).toISOString().split('T')[0] : '';
-
   return (
     <div className="dashboard relative min-h-screen">
       {/* Subtle background rays for premium feel */}
@@ -156,17 +139,19 @@ const MentorDashboard = () => {
 
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 pb-32">
         {/* Header */}
-        <div className="dashboard-header flex justify-between items-start flex-wrap gap-3 mb-6 bg-white/50 dark:bg-slate-900/30 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/10 shadow-sm">
-          <div>
-            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
-              Mentor Dashboard
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome, {user?.name} — manage your students and internships</p>
+        {activeTab === 'students' && (
+          <div className="dashboard-header flex justify-between items-start flex-wrap gap-3 mb-6 bg-white/50 dark:bg-slate-900/30 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/10 shadow-sm">
+            <div>
+              <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
+                Mentor Dashboard
+              </h1>
+              <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome, {user?.name} — manage your students and internships</p>
+            </div>
+            <button className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-500/25 transition-all" onClick={logout}>
+              Logout
+            </button>
           </div>
-          <button className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-500/25 transition-all" onClick={logout}>
-            Logout
-          </button>
-        </div>
+        )}
 
         <div className="bg-white/30 dark:bg-slate-900/20 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/5 shadow-xl min-h-[500px]">
           <AnimatePresence mode="wait">
@@ -241,6 +226,25 @@ const MentorDashboard = () => {
             {/* ===== RECORDS TAB ===== */}
             {activeTab === 'records' && (
               <motion.div key="records" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {internships.length > 0 && (
+                  <div className="mb-6 bg-white dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-white/10">
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Select Student</label>
+                    <select
+                      className="w-full max-w-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      value={selectedInternship?._id || ''}
+                      onChange={(e) => {
+                        const found = internships.find((i) => i._id === e.target.value);
+                        setSelectedInternship(found || null);
+                      }}
+                    >
+                      <option value="" disabled>Select a student...</option>
+                      {internships.map((i) => (
+                        <option key={i._id} value={i._id}>{i.student?.name} — {i.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 {!selectedInternship ? (
                   <div className="empty-state">
                     <p>Select a student to view their records.</p>
@@ -259,6 +263,25 @@ const MentorDashboard = () => {
             {/* ===== ASSIGNMENTS TAB ===== */}
             {activeTab === 'assignments' && (
               <motion.div key="assignments" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {internships.length > 0 && (
+                  <div className="mb-6 bg-white dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-white/10">
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Select Student</label>
+                    <select
+                      className="w-full max-w-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      value={selectedInternship?._id || ''}
+                      onChange={(e) => {
+                        const found = internships.find((i) => i._id === e.target.value);
+                        setSelectedInternship(found || null);
+                      }}
+                    >
+                      <option value="" disabled>Select a student...</option>
+                      {internships.map((i) => (
+                        <option key={i._id} value={i._id}>{i.student?.name} — {i.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 {!selectedInternship ? (
                   <div className="empty-state">
                     <p>Select a student to view and create assignments.</p>
@@ -324,14 +347,24 @@ const MentorDashboard = () => {
                                 </div>
                               )}
                               
-                              {assignment.submissionFiles?.length > 0 && (
+                              {assignment.submission?.files?.length > 0 && (
                                 <div className="mt-2 pt-2 border-t border-slate-100 dark:border-white/10">
                                   <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Submission Files:</p>
-                                  {assignment.submissionFiles.map((f, i) => (
-                                    <a key={i} href={`${API_BASE}${f}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-primary-600 hover:underline mb-1 truncate" title={f.split('/').pop()}>
-                                      📎 {f.split('/').pop()}
+                                  {assignment.submission.files.map((f, i) => (
+                                    <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-primary-600 hover:underline mb-1 truncate" title={f.originalName || f.filename}>
+                                      📎 {f.originalName || f.filename}
                                     </a>
                                   ))}
+                                </div>
+                              )}
+                              
+                              {assignment.submission?.location?.latitude && assignment.submission?.location?.longitude && (
+                                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                                  <h4 className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-2">Location</h4>
+                                  <LocationDisplay 
+                                    latitude={assignment.submission.location.latitude} 
+                                    longitude={assignment.submission.location.longitude} 
+                                  />
                                 </div>
                               )}
                             </div>

@@ -183,13 +183,15 @@ export const submitAssignment = async (req, res) => {
 
     // Parse location
     const { text, latitude, longitude } = req.body;
-    let location = undefined;
-    if (latitude && longitude) {
-      location = {
-        latitude: parseFloat(latitude),
-        longitude: parseFloat(longitude),
-      };
+    
+    if (!latitude || !longitude) {
+      return res.status(400).json({ success: false, message: 'Location (latitude and longitude) is required to submit an assignment.' });
     }
+
+    const location = {
+      latitude: parseFloat(latitude),
+      longitude: parseFloat(longitude),
+    };
 
     assignment.submission = {
       text: text || '',

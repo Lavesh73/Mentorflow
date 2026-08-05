@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   PieChart, Pie, Cell, 
-  BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer,
-  LineChart, Line
+  BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer
 } from 'recharts';
 import api from '../services/api';
 import toast from 'react-hot-toast';

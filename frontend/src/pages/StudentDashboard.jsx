@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -29,7 +29,7 @@ const StudentDashboard = () => {
   const [submissionFiles, setSubmissionFiles] = useState([]);
 
   // Fetch internships
-  const fetchInternships = async () => {
+  const fetchInternships = useCallback(async () => {
     try {
       const res = await api.get('/internships');
       const data = res.data.data.internships;
@@ -38,11 +38,12 @@ const StudentDashboard = () => {
         setSelectedInternship(data[0]);
       }
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load internships');
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedInternship]);
 
   // Fetch assignments
   const fetchAssignments = async (internshipId) => {
@@ -65,7 +66,7 @@ const StudentDashboard = () => {
         window.history.replaceState(null, '', window.location.pathname);
       }
     }
-  }, []);
+  }, [fetchInternships]);
 
   useEffect(() => {
     if (selectedInternship) {
@@ -117,17 +118,19 @@ const StudentDashboard = () => {
 
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 pb-32">
         {/* Header */}
-        <div className="dashboard-header flex justify-between items-start flex-wrap gap-3 mb-6 bg-white/50 dark:bg-slate-900/30 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/10 shadow-sm">
-          <div>
-            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
-              Student Dashboard
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome, {user?.name} — track your internship and assignments</p>
+        {activeTab === 'internship' && (
+          <div className="dashboard-header flex justify-between items-start flex-wrap gap-3 mb-6 bg-white/50 dark:bg-slate-900/30 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/10 shadow-sm">
+            <div>
+              <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
+                Student Dashboard
+              </h1>
+              <p className="text-slate-500 dark:text-slate-400 mt-1">Welcome, {user?.name} — track your internship and assignments</p>
+            </div>
+            <button className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-500/25 transition-all" onClick={logout}>
+              Logout
+            </button>
           </div>
-          <button className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-500/25 transition-all" onClick={logout}>
-            Logout
-          </button>
-        </div>
+        )}
 
         <div className="bg-white/30 dark:bg-slate-900/20 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/50 dark:border-white/5 shadow-xl min-h-[500px]">
           <AnimatePresence mode="wait">
@@ -253,8 +256,8 @@ const StudentDashboard = () => {
                               <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Reference Files:</p>
                               <div className="flex flex-wrap gap-2">
                                 {a.files.map((f, i) => (
-                                  <a key={i} href={`${API_BASE}${f}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-900 rounded-lg text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors border border-slate-200 dark:border-white/5" title={f.split('/').pop()}>
-                                    📎 {f.split('/').pop()}
+                                  <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-900 rounded-lg text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors border border-slate-200 dark:border-white/5" title={f.originalName || f.filename}>
+                                    📎 {f.originalName || f.filename}
                                   </a>
                                 ))}
                               </div>
@@ -269,12 +272,12 @@ const StudentDashboard = () => {
                             </button>
                           ) : null}
                           
-                          {a.submissionFiles?.length > 0 && (
+                          {a.submission?.files?.length > 0 && (
                             <div className="w-full bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-white/5 mt-2">
                               <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Your Submission:</p>
-                              {a.submissionFiles.map((f, i) => (
-                                <a key={i} href={`${API_BASE}${f}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-slate-600 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400 transition-colors mb-1 truncate">
-                                  📎 {f.split('/').pop()}
+                              {a.submission.files.map((f, i) => (
+                                <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-slate-600 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400 transition-colors mb-1 truncate">
+                                  📎 {f.originalName || f.filename}
                                 </a>
                               ))}
                             </div>

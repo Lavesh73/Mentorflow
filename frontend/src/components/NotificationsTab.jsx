@@ -1,21 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, CheckCircle2, UserCircle, FileText, MessageCircle, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
-import { useAuth } from '../context/AuthContext';
 import ApplicationModal from './ApplicationModal';
 
-const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
+const NotificationsTab = ({ _unreadCount, setUnreadCount }) => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedApplicationId, setSelectedApplicationId] = useState(null);
 
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
-
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       const res = await api.get('/notifications');
       setNotifications(res.data.data);
@@ -23,11 +18,16 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
         setUnreadCount(res.data.data.filter(n => !n.isRead).length);
       }
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load notifications');
     } finally {
       setLoading(false);
     }
-  };
+  }, [setUnreadCount]);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
 
   const handleMarkAsRead = async (id) => {
     try {
@@ -150,7 +150,7 @@ const NotificationsTab = ({ unreadCount, setUnreadCount }) => {
         <ApplicationModal 
           applicationId={selectedApplicationId} 
           onClose={() => setSelectedApplicationId(null)}
-          onActionComplete={(appId, status) => {
+          onActionComplete={() => {
             // Option to remove the notification or mark it differently
             // We can just fetch notifications again
             fetchNotifications();

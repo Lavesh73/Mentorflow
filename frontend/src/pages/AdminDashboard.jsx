@@ -46,6 +46,7 @@ const AdminDashboard = () => {
       const res = await api.get('/admin/mentors');
       setMentors(res.data.data.mentors);
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load mentors');
     } finally {
       setLoading(false);
@@ -59,6 +60,7 @@ const AdminDashboard = () => {
       const res = await api.get(`/admin/students?sort=${sort}`);
       setAllStudents(res.data.data.students);
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load students');
     } finally {
       setStudentsLoading(false);

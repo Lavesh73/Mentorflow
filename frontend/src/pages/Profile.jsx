@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Upload, X } from 'lucide-react';
@@ -31,9 +31,9 @@ const Profile = () => {
 
   useEffect(() => {
     fetchProfile();
-  }, [id]);
+  }, [id, fetchProfile]);
 
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -44,11 +44,12 @@ const Profile = () => {
         setProfileUser(res.data.data);
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load profile');
+      setError(err.response?.data?.message || 'Failed to fetch user');
+      console.error(err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, isOwnProfile, user]);
 
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];

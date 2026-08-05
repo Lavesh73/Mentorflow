@@ -18,6 +18,7 @@ const MentorsTab = ({ mentors, loading, setActiveTab }) => {
       setSelectedMentor(res.data.data.mentor);
       setMentorStudents(res.data.data.students);
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load mentor details');
     } finally {
       setStudentsLoading(false);

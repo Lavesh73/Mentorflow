@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { getLocation } from '../utils/getLocation';
 import './auth.css';
@@ -10,8 +9,6 @@ import './dashboard.css';
 
 const Signup = () => {
   const navigate = useNavigate();
-  const { signup } = useAuth();
-
   const [formData, setFormData] = useState({
     name: '',
     email: '',

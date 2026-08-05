@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { X, CheckCircle, XCircle } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
@@ -26,12 +26,16 @@ const ApplicationModal = ({ applicationId, onClose, onActionComplete }) => {
         onClose();
       }
     } catch (err) {
+      console.error(err);
       toast.error('Failed to load application details');
-      onClose();
     } finally {
       setLoading(false);
     }
-  };
+  }, [applicationId, onClose]);
+
+  useEffect(() => {
+    fetchApplication();
+  }, [fetchApplication]);
 
   const handleStatusChange = async (status) => {
     setActionLoading(true);

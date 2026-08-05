@@ -32,7 +32,9 @@ const IonForm = () => {
     if (user?.name && !formData.signatureName) {
       setFormData(prev => ({ ...prev, signatureName: user.name }));
     }
-    
+  }, [user?.name, formData.signatureName]);
+
+  useEffect(() => {
     // Fetch mentor's internships
     const fetchInternships = async () => {
       try {
@@ -46,7 +48,7 @@ const IonForm = () => {
     if (user?.role === 'mentor') {
       fetchInternships();
     }
-  }, [user]);
+  }, [user?.role]);
 
   const handleStudentSelect = (e) => {
     const internshipId = e.target.value;
