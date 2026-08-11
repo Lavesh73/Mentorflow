@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
+import { formatDate } from '../utils/date';
 import '../pages/dashboard.css';
 
 const ApplicationModal = ({ applicationId, onClose, onActionComplete }) => {
@@ -15,7 +16,7 @@ const ApplicationModal = ({ applicationId, onClose, onActionComplete }) => {
     fetchApplication();
   }, [applicationId]);
 
-  const fetchApplication = async () => {
+  const fetchApplication = useCallback(async () => {
     try {
       const res = await api.get('/admin/applications'); 
       const app = res.data.data.find(a => a._id === applicationId);
@@ -108,8 +109,8 @@ const ApplicationModal = ({ applicationId, onClose, onActionComplete }) => {
             <h3 className="text-lg font-semibold text-primary-400 mb-4 border-b border-slate-900/10 dark:border-white/10 pb-2">Training Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2"><span className="text-slate-600 dark:text-slate-400 text-sm block">Proposed Topic</span><span className="text-slate-900 dark:text-white font-medium">{application.proposedTopic}</span></div>
-              <div><span className="text-slate-600 dark:text-slate-400 text-sm block">Training From</span><span className="text-slate-900 dark:text-white font-medium">{new Date(application.trainingFrom).toLocaleDateString()}</span></div>
-              <div><span className="text-slate-600 dark:text-slate-400 text-sm block">Training To</span><span className="text-slate-900 dark:text-white font-medium">{new Date(application.trainingTo).toLocaleDateString()}</span></div>
+              <div><span className="text-slate-600 dark:text-slate-400 text-sm block">Training From</span><span className="text-slate-900 dark:text-white font-medium">{formatDate(application.trainingFrom)}</span></div>
+              <div><span className="text-slate-600 dark:text-slate-400 text-sm block">Training To</span><span className="text-slate-900 dark:text-white font-medium">{formatDate(application.trainingTo)}</span></div>
               <div><span className="text-slate-600 dark:text-slate-400 text-sm block">Category</span><span className="text-slate-900 dark:text-white font-medium">{application.category}</span></div>
               {application.categoryEmployeeName && (
                 <div><span className="text-slate-600 dark:text-slate-400 text-sm block">Employee/Personnel Name</span><span className="text-slate-900 dark:text-white font-medium">{application.categoryEmployeeName}</span></div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { formatTime } from '../utils/date';
 import api from '../services/api';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -73,13 +74,6 @@ const ChatPanel = ({ internshipId }) => {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const formatTime = (dateStr) => {
-    return new Date(dateStr).toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   const formatFileSize = (bytes) => {
     if (bytes < 1024) return bytes + ' B';
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
@@ -103,7 +97,7 @@ const ChatPanel = ({ internshipId }) => {
             <p>No messages yet. Start the conversation!</p>
           </div>
         )}
-        {messages.map((msg) => {
+        {messages?.map((msg) => {
           const isSent = msg.sender._id === user?._id;
           return (
             <div key={msg._id} className={`chat-message ${isSent ? 'sent' : 'received'}`}>
@@ -113,7 +107,7 @@ const ChatPanel = ({ internshipId }) => {
               {msg.text && <div>{msg.text}</div>}
               {msg.files && msg.files.length > 0 && (
                 <div className="chat-message-files">
-                  {msg.files.map((f, i) => (
+                  {msg.files?.map((f, i) => (
                     <a
                       key={i}
                       href={`${API_BASE}${f.path}`}
@@ -137,7 +131,7 @@ const ChatPanel = ({ internshipId }) => {
       {files.length > 0 && (
         <div style={{ padding: '8px 16px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
           <div className="file-list">
-            {files.map((f, i) => (
+            {files?.map((f, i) => (
               <div key={i} className="file-item">
                 <div className="file-item-info">
                   <span className="file-item-name">{f.name}</span>

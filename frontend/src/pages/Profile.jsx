@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import Dock from '../components/Dock';
+import { formatDate } from '../utils/date';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
@@ -29,10 +30,6 @@ const Profile = () => {
 
   const isOwnProfile = !id || id === user?._id;
 
-  useEffect(() => {
-    fetchProfile();
-  }, [id, fetchProfile]);
-
   const fetchProfile = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -50,6 +47,10 @@ const Profile = () => {
       setLoading(false);
     }
   }, [id, isOwnProfile, user]);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [id, fetchProfile]);
 
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -124,7 +125,7 @@ const Profile = () => {
     );
   }
 
-  const joinDate = new Date(profileUser.createdAt).toLocaleDateString('en-US', {
+  const joinDate = formatDate(profileUser.createdAt, {
     month: 'long',
     year: 'numeric'
   });

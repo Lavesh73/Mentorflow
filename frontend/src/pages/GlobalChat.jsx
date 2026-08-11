@@ -4,6 +4,7 @@ import { io } from 'socket.io-client';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import Dock from '../components/Dock';
+import { formatTime } from '../utils/date';
 import { Search, Plus, Send, Paperclip, X, User as UserIcon } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -166,8 +167,8 @@ const GlobalChat = () => {
     return conv.participants.find((p) => p._id !== user._id) || conv.participants[0];
   };
 
-  const formatTime = (dateStr) => {
-    return new Date(dateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const localFormatTime = (dateStr) => {
+    return formatTime(dateStr);
   };
 
   const removeFile = (index) => {
@@ -243,7 +244,7 @@ const GlobalChat = () => {
               )}
               {searchResults.length === 0 && !searchQuery && (
                 <>
-                  {suggestedUsers.map(u => (
+                  {suggestedUsers?.map(u => (
                     <div key={u._id} className="flex items-center p-3 cursor-pointer hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors" onClick={() => startConversation(u._id)}>
                       <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center mr-4 shrink-0 overflow-hidden text-slate-500 dark:text-slate-400">
                         {u.profilePicture ? <img src={`${API_BASE}${u.profilePicture}`} alt={u.name} className="w-full h-full object-cover" /> : <UserIcon size={24} />}
@@ -256,7 +257,7 @@ const GlobalChat = () => {
                   ))}
                 </>
               )}
-              {searchResults.map(u => (
+              {searchResults?.map(u => (
                 <div key={u._id} className="flex items-center p-3 cursor-pointer hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors" onClick={() => startConversation(u._id)}>
                   <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center mr-4 shrink-0 overflow-hidden text-slate-500 dark:text-slate-400">
                     {u.profilePicture ? <img src={`${API_BASE}${u.profilePicture}`} alt={u.name} className="w-full h-full object-cover" /> : <UserIcon size={24} />}
@@ -273,7 +274,7 @@ const GlobalChat = () => {
               {filteredConversations.length === 0 && (
                 <>
                   <div className="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-primary-500">Suggested Contacts</div>
-                  {suggestedUsers.map(u => (
+                  {suggestedUsers?.map(u => (
                     <div key={u._id} className="flex items-center p-3 cursor-pointer hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors" onClick={() => startConversation(u._id)}>
                       <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center mr-4 shrink-0 overflow-hidden text-slate-500 dark:text-slate-400">
                         {u.profilePicture ? <img src={`${API_BASE}${u.profilePicture}`} alt={u.name} className="w-full h-full object-cover" /> : <UserIcon size={24} />}
@@ -289,7 +290,7 @@ const GlobalChat = () => {
                   )}
                 </>
               )}
-              {filteredConversations.map((conv) => {
+              {filteredConversations?.map((conv) => {
                 const otherUser = getOtherUser(conv);
                 const isSelected = selectedConversation?._id === conv._id;
                 return (
@@ -366,7 +367,7 @@ const GlobalChat = () => {
                   </div>
                 </div>
               ) : (
-                messages.map((msg) => {
+                messages?.map((msg) => {
                   const isSent = msg.sender._id === user._id;
                   return (
                     <div key={msg._id} className={`flex w-full ${isSent ? 'justify-end' : 'justify-start'}`}>
@@ -380,7 +381,7 @@ const GlobalChat = () => {
                           
                           {msg.files?.length > 0 && (
                             <div className="flex flex-col gap-2 mt-2">
-                              {msg.files.map((f, i) => (
+                              {msg.files?.map((f, i) => (
                                 <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noreferrer" 
                                   className={`flex items-center gap-2 text-xs px-3 py-2 rounded-lg transition-colors ${
                                     isSent 
@@ -409,7 +410,7 @@ const GlobalChat = () => {
             <div className="p-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-200 dark:border-white/10 shrink-0 relative z-10">
               {files.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-3">
-                  {files.map((f, i) => (
+                  {files?.map((f, i) => (
                     <div key={i} className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 px-3 py-1.5 rounded-lg text-xs">
                       <span className="text-slate-700 dark:text-slate-300 truncate max-w-[150px]">{f.name}</span>
                       <button type="button" onClick={() => removeFile(i)} className="text-slate-500 hover:text-red-500 transition-colors"><X size={14} /></button>

@@ -4,6 +4,7 @@ import { Bell, CheckCircle2, UserCircle, FileText, MessageCircle, Info } from 'l
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import ApplicationModal from './ApplicationModal';
+import { safeDate } from '../utils/date';
 
 const NotificationsTab = ({ _unreadCount, setUnreadCount }) => {
   const [notifications, setNotifications] = useState([]);
@@ -65,7 +66,8 @@ const NotificationsTab = ({ _unreadCount, setUnreadCount }) => {
   };
 
   const getTimeAgo = (dateString) => {
-    const date = new Date(dateString);
+    const date = safeDate(dateString);
+    if (!date) return 'N/A';
     const now = new Date();
     const diff = Math.floor((now - date) / 1000); // seconds
     if (diff < 60) return 'Just now';
@@ -100,7 +102,7 @@ const NotificationsTab = ({ _unreadCount, setUnreadCount }) => {
       ) : (
         <div className="space-y-3">
           <AnimatePresence>
-            {notifications.map((notif) => (
+            {notifications?.map((notif) => (
               <motion.div
                 key={notif._id}
                 initial={{ opacity: 0, y: 10 }}

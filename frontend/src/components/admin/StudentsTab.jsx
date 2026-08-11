@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+import { formatDate, safeDate } from '../../utils/date';
 
 const StudentsTab = ({ allStudents, studentsLoading, sortBy, setSortBy, setDeleteModal }) => {
-  const formatDate = (d) =>
-    d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
+  // removed local formatDate
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -54,7 +54,7 @@ const StudentsTab = ({ allStudents, studentsLoading, sortBy, setSortBy, setDelet
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                {allStudents.map((student) => (
+                {allStudents?.map((student) => (
                   <tr key={student._id} className="hover:bg-slate-50/50 dark:hover:bg-white/[0.02] transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
@@ -72,7 +72,7 @@ const StudentsTab = ({ allStudents, studentsLoading, sortBy, setSortBy, setDelet
                     <td className="px-5 py-4">
                       {student.mentors.length > 0 ? (
                         <div className="flex flex-col gap-1">
-                          {student.mentors.map((m, i) => (
+                          {student.mentors?.map((m, i) => (
                             <span key={i} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/50 whitespace-nowrap w-max">
                               {m.mentorName}
                             </span>
@@ -85,10 +85,11 @@ const StudentsTab = ({ allStudents, studentsLoading, sortBy, setSortBy, setDelet
                     <td className="px-5 py-4 text-xs text-slate-500">
                       {student.mentors.length > 0 ? (
                         <div className="flex flex-col gap-2">
-                          {student.mentors.map((m, i) => {
+                          {student.mentors?.map((m, i) => {
                             if (!m.startDate || !m.endDate) return <span key={i}>—</span>;
-                            const start = new Date(m.startDate);
-                            const end = new Date(m.endDate);
+                            const start = safeDate(m.startDate);
+                            const end = safeDate(m.endDate);
+                            if (!start || !end) return <span key={i}>—</span>;
                             const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
                             return (
                               <div key={i} className="flex flex-col gap-0.5">

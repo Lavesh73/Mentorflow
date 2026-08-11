@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
+import { formatDate } from '../../utils/date';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 const InternshipsTab = ({ allStudents, studentsLoading }) => {
-  const formatDate = (d) =>
-    d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
+  // removed local formatDate
 
   // Extract all internships from students array
   const allInternships = [];
@@ -57,7 +57,7 @@ const InternshipsTab = ({ allStudents, studentsLoading }) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                {allInternships.map((internship, idx) => (
+                {allInternships?.map((internship, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-white/[0.02] transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">

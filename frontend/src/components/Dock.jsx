@@ -35,6 +35,7 @@ const Dock = ({ activeTab, setActiveTab }) => {
       { id: user?.role === 'mentor' ? 'students' : 'internship', label: user?.role === 'mentor' ? 'Students' : 'Internship', icon: '👥' },
       { id: 'records', label: 'Daily Records', icon: '📅' },
       { id: 'assignments', label: 'Assignments', icon: '📝' },
+      { id: 'schedule', label: 'Schedule', icon: '📆' },
       { id: 'chat', label: 'Chat', icon: '💬' },
     ];
     

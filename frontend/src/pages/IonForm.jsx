@@ -158,7 +158,7 @@ const IonForm = () => {
               defaultValue=""
             >
               <option value="" className="bg-white dark:bg-slate-900 text-slate-500">Select a student...</option>
-              {internships.map(intern => (
+              {internships?.map(intern => (
                 <option key={intern._id} value={intern._id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                   {intern.student?.name} - {intern.title}
                 </option>

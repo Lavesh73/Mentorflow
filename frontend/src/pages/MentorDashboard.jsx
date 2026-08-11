@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { createPortal } from 'react-dom';
+import { formatDate } from '../utils/date';
 import api from '../services/api';
 import ChatPanel from '../components/ChatPanel';
 import FileUpload from '../components/FileUpload';
@@ -9,6 +11,8 @@ import Dock from '../components/Dock';
 import DailyRecordTab from '../components/DailyRecordTab';
 import NotificationsTab from '../components/NotificationsTab';
 import LocationDisplay from '../components/LocationDisplay';
+import KanbanBoard from '../components/KanbanBoard';
+import MeetingCalendar from '../components/MeetingCalendar';
 import { LightRays } from '../components/ui/light-rays';
 import './dashboard.css';
 
@@ -61,7 +65,7 @@ const MentorDashboard = () => {
 
     if (window.location.hash) {
       const hashTab = window.location.hash.substring(1);
-      const validTabs = ['students', 'records', 'assignments', 'chat', 'notices'];
+      const validTabs = ['students', 'records', 'assignments', 'chat', 'notices', 'schedule'];
       if (validTabs.includes(hashTab)) {
         setActiveTab(hashTab);
         window.history.replaceState(null, '', window.location.pathname);
@@ -129,7 +133,7 @@ const MentorDashboard = () => {
     }
   };
 
-  const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
+  // Removed internal formatDate since we use the imported one
   return (
     <div className="dashboard relative min-h-screen">
       {/* Subtle background rays for premium feel */}
@@ -179,7 +183,7 @@ const MentorDashboard = () => {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {internships.map((internship) => (
+                    {internships?.map((internship) => (
                       <motion.div
                         key={internship._id}
                         className="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-white/10 p-5 hover:border-primary-500/30 transition-all shadow-sm group"
@@ -238,7 +242,7 @@ const MentorDashboard = () => {
                       }}
                     >
                       <option value="" disabled>Select a student...</option>
-                      {internships.map((i) => (
+                      {internships?.map((i) => (
                         <option key={i._id} value={i._id}>{i.student?.name} — {i.title}</option>
                       ))}
                     </select>
@@ -275,7 +279,7 @@ const MentorDashboard = () => {
                       }}
                     >
                       <option value="" disabled>Select a student...</option>
-                      {internships.map((i) => (
+                      {internships?.map((i) => (
                         <option key={i._id} value={i._id}>{i.student?.name} — {i.title}</option>
                       ))}
                     </select>
@@ -313,64 +317,11 @@ const MentorDashboard = () => {
                         <p>No assignments created yet.</p>
                       </div>
                     ) : (
-                      <div className="flex flex-col gap-4">
-                        {assignments.map((assignment) => (
-                          <div key={assignment._id} className="bg-white dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex flex-col md:flex-row justify-between gap-4 shadow-sm">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3 mb-2">
-                                <h4 className="text-slate-900 dark:text-white font-bold text-lg m-0">{assignment.title}</h4>
-                                <span className={`meta-tag ${assignment.status}`}>{assignment.status}</span>
-                              </div>
-                              <p className="text-slate-600 dark:text-slate-300 text-sm mb-4 whitespace-pre-wrap">{assignment.description}</p>
-                              
-                              <div className="flex flex-wrap gap-4 text-xs text-slate-500">
-                                {assignment.dueDate && <span>📅 Due: {formatDate(assignment.dueDate)}</span>}
-                                {assignment.submittedAt && <span className="text-green-600 dark:text-green-400">✓ Submitted: {formatDate(assignment.submittedAt)}</span>}
-                              </div>
-                            </div>
-
-                            <div className="flex flex-col gap-2 min-w-[150px]">
-                              {assignment.status === 'submitted' && (
-                                <>
-                                  <button className="w-full px-3 py-2 bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 rounded-lg text-sm font-semibold transition-colors border border-green-500/20" onClick={() => handleUpdateAssignmentStatus(assignment._id, 'approved')}>
-                                    Approve
-                                  </button>
-                                  <button className="w-full px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-400 rounded-lg text-sm font-semibold transition-colors border border-red-500/20" onClick={() => handleUpdateAssignmentStatus(assignment._id, 'needs_revision')}>
-                                    Request Revision
-                                  </button>
-                                </>
-                              )}
-                              
-                              {assignment.status === 'approved' && (
-                                <div className="w-full px-3 py-2 bg-green-500/10 text-green-700 dark:text-green-400 rounded-lg text-sm font-bold border border-green-500/20 text-center">
-                                  ✓ Approved
-                                </div>
-                              )}
-                              
-                              {assignment.submission?.files?.length > 0 && (
-                                <div className="mt-2 pt-2 border-t border-slate-100 dark:border-white/10">
-                                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Submission Files:</p>
-                                  {assignment.submission.files.map((f, i) => (
-                                    <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-primary-600 hover:underline mb-1 truncate" title={f.originalName || f.filename}>
-                                      📎 {f.originalName || f.filename}
-                                    </a>
-                                  ))}
-                                </div>
-                              )}
-                              
-                              {assignment.submission?.location?.latitude && assignment.submission?.location?.longitude && (
-                                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
-                                  <h4 className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-2">Location</h4>
-                                  <LocationDisplay 
-                                    latitude={assignment.submission.location.latitude} 
-                                    longitude={assignment.submission.location.longitude} 
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      <KanbanBoard 
+                        assignments={assignments} 
+                        onAssignmentUpdate={() => fetchAssignments(selectedInternship._id)}
+                        isMentor={true}
+                      />
                     )}
                   </>
                 )}
@@ -388,6 +339,43 @@ const MentorDashboard = () => {
             {activeTab === 'notices' && (
               <motion.div key="notices" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                 <NotificationsTab />
+              </motion.div>
+            )}
+
+            {/* ===== SCHEDULE TAB ===== */}
+            {activeTab === 'schedule' && (
+              <motion.div key="schedule" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {internships.length > 0 && (
+                  <div className="mb-6 bg-white dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-white/10">
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Select Student</label>
+                    <select
+                      className="w-full max-w-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      value={selectedInternship?._id || ''}
+                      onChange={(e) => {
+                        const found = internships.find((i) => i._id === e.target.value);
+                        setSelectedInternship(found || null);
+                      }}
+                    >
+                      <option value="" disabled>Select a student...</option>
+                      {internships?.map((i) => (
+                        <option key={i._id} value={i._id}>{i.student?.name} — {i.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {!selectedInternship ? (
+                  <div className="empty-state">
+                    <p>Select a student to view and schedule meetings.</p>
+                  </div>
+                ) : (
+                  <>
+                    <button className="mb-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors" onClick={() => setActiveTab('students')}>
+                      ← Back to Students
+                    </button>
+                    <MeetingCalendar internshipId={selectedInternship._id} isMentor={true} />
+                  </>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -434,70 +422,93 @@ const MentorDashboard = () => {
             </motion.div>
           </div>
         )}
-
-        {/* Create Assignment Modal */}
-        {showCreateAssignment && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm" onClick={() => setShowCreateAssignment(false)}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">New Assignment</h2>
-              <p className="text-slate-500 mb-6 text-sm">Assigning to <span className="font-semibold text-slate-700 dark:text-slate-300">{selectedInternship?.student?.name}</span></p>
-              <form onSubmit={handleCreateAssignment} className="flex flex-col gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Title</label>
-                  <input
-                    type="text"
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                    required
-                    value={assignmentForm.title}
-                    onChange={(e) => setAssignmentForm({ ...assignmentForm, title: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
-                  <textarea
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all min-h-[120px] resize-y"
-                    required
-                    value={assignmentForm.description}
-                    onChange={(e) => setAssignmentForm({ ...assignmentForm, description: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Due Date (Optional)</label>
-                  <input
-                    type="date"
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                    value={assignmentForm.dueDate}
-                    onChange={(e) => setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Reference Files</label>
-                  <FileUpload
-                    onFilesChange={setAssignmentFiles}
-                    multiple={true}
-                    maxFiles={3}
-                    accept=".pdf,.doc,.docx,.txt,.zip,.png,.jpg,.jpeg"
-                  />
-                </div>
-                <div className="flex gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-white/10">
-                  <button type="button" className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl transition-colors" onClick={() => setShowCreateAssignment(false)}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="flex-1 px-4 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition-all">
-                    Create Assignment
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
       </AnimatePresence>
+
+      {/* Create Assignment Modal */}
+      {createPortal(
+        <AnimatePresence>
+          {showCreateAssignment && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-md" onClick={() => setShowCreateAssignment(false)}>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                className="bg-white/90 dark:bg-slate-900/90 w-full max-w-lg rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.3)] p-6 md:p-8 border border-white/20 dark:border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar relative overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Background decoration */}
+                <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-primary-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div className="relative z-10">
+                  <div className="flex justify-between items-start mb-6">
+                    <div>
+                      <h2 className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 tracking-tight">New Assignment</h2>
+                      <p className="text-slate-500 dark:text-slate-400 mt-1 text-sm font-medium">Assigning to <span className="font-bold text-primary-600 dark:text-primary-400">{selectedInternship?.student?.name}</span></p>
+                    </div>
+                    <button onClick={() => setShowCreateAssignment(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors">
+                      ✕
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleCreateAssignment} className="flex flex-col gap-5">
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200">Title</label>
+                      <input
+                        type="text"
+                        className="w-full bg-slate-50/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white dark:focus:bg-slate-800 transition-all shadow-sm"
+                        required
+                        placeholder="e.g. Build the landing page"
+                        value={assignmentForm.title}
+                        onChange={(e) => setAssignmentForm({ ...assignmentForm, title: e.target.value })}
+                      />
+                    </div>
+                    
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200">Description</label>
+                      <textarea
+                        className="w-full bg-slate-50/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white dark:focus:bg-slate-800 transition-all min-h-[120px] resize-y shadow-sm"
+                        required
+                        placeholder="Describe the tasks required..."
+                        value={assignmentForm.description}
+                        onChange={(e) => setAssignmentForm({ ...assignmentForm, description: e.target.value })}
+                      />
+                    </div>
+                    
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200">Due Date (Optional)</label>
+                      <input
+                        type="date"
+                        className="w-full bg-slate-50/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white dark:focus:bg-slate-800 transition-all shadow-sm"
+                        value={assignmentForm.dueDate}
+                        onChange={(e) => setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })}
+                      />
+                    </div>
+                    
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200">Reference Files</label>
+                      <FileUpload
+                        files={assignmentFiles}
+                        setFiles={setAssignmentFiles}
+                        maxFiles={3}
+                      />
+                    </div>
+                    
+                    <div className="flex gap-3 mt-6 pt-6 border-t border-slate-200 dark:border-white/10">
+                      <button type="button" className="flex-1 px-4 py-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold rounded-xl transition-colors shadow-sm" onClick={() => setShowCreateAssignment(false)}>
+                        Cancel
+                      </button>
+                      <button type="submit" className="flex-1 px-4 py-3.5 bg-gradient-to-r from-primary-500 to-indigo-500 hover:from-primary-600 hover:to-indigo-600 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(99,102,241,0.3)] transition-all transform hover:scale-[1.02]">
+                        Create Assignment
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 };

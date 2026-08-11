@@ -6,7 +6,10 @@ import { Calendar as CalendarIcon, Upload, CheckCircle2, X } from 'lucide-react'
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { getLocation } from '../utils/getLocation';
+import { safeDate, formatDate } from '../utils/date';
 import LocationDisplay from './LocationDisplay';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
@@ -41,7 +44,7 @@ const DailyRecordTab = ({ internship, isMentor }) => {
   });
 
   const getRecordForDay = (date) => {
-    return records.find((r) => isSameDay(new Date(r.date), date));
+    return records?.find((r) => { const sd = safeDate(r.date); return sd && isSameDay(sd, date); });
   };
 
   const handleDayClick = (date) => {
@@ -53,6 +56,37 @@ const DailyRecordTab = ({ internship, isMentor }) => {
     } else if (role === 'student' && date < new Date()) {
       toast.error("You can only submit records for today!");
     }
+  };
+
+  const exportPDF = () => {
+    if (records.length === 0) {
+      toast.error('No records to export');
+      return;
+    }
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.text(`Daily Records Report`, 14, 22);
+    doc.setFontSize(12);
+    doc.text(`Internship: ${internship.title || 'N/A'}`, 14, 30);
+    
+    const tableColumn = ["Date", "Content"];
+    const tableRows = [];
+
+    records.forEach(record => {
+      const recordData = [
+        safeDate(record.date) ? format(safeDate(record.date), 'MMM d, yyyy') : 'N/A',
+        record.content || 'Attached files only'
+      ];
+      tableRows.push(recordData);
+    });
+
+    doc.autoTable({
+      head: [tableColumn],
+      body: tableRows,
+      startY: 40,
+    });
+
+    doc.save(`Daily_Records.pdf`);
   };
 
   return (
@@ -144,7 +178,7 @@ const DailyRecordTab = ({ internship, isMentor }) => {
 
             {role === 'student' && (
               <button
-                className={`btn ${getRecordForDay(new Date()) ? 'btn-secondary' : 'btn-primary'} w-full`}
+                className={`btn ${getRecordForDay(new Date()) ? 'btn-secondary' : 'btn-primary'} w-full mb-3`}
                 onClick={() => {
                   if (getRecordForDay(new Date())) {
                     setViewRecord(getRecordForDay(new Date()));
@@ -156,6 +190,13 @@ const DailyRecordTab = ({ internship, isMentor }) => {
                 {getRecordForDay(new Date()) ? 'View Today\'s Record' : 'Submit Today\'s Record'}
               </button>
             )}
+
+            <button
+              className="btn btn-secondary w-full flex items-center justify-center gap-2"
+              onClick={exportPDF}
+            >
+              📄 Export as PDF
+            </button>
           </div>
         </div>
       )}
@@ -182,7 +223,7 @@ const DailyRecordTab = ({ internship, isMentor }) => {
               <div className="flex justify-between items-center mb-6 border-b border-slate-900/10 dark:border-white/10 pb-4">
                 <h3 className="text-xl font-bold flex items-center gap-2">
                   <CheckCircle2 className="text-green-400 w-6 h-6" />
-                  Record for {format(new Date(viewRecord.date), 'MMMM d, yyyy')}
+                  Record for {safeDate(viewRecord.date) ? format(safeDate(viewRecord.date), 'MMMM d, yyyy') : 'N/A'}
                 </h3>
                 <button className="text-slate-600 dark:text-slate-400 hover:text-white" onClick={() => setViewRecord(null)}>
                   <X className="w-6 h-6" />
@@ -200,7 +241,7 @@ const DailyRecordTab = ({ internship, isMentor }) => {
                   <div>
                     <h4 className="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Attachments</h4>
                     <div className="flex flex-col gap-2">
-                      {viewRecord.attachments.map((file, i) => (
+                      {viewRecord.attachments?.map((file, i) => (
                         <a
                           key={i}
                           href={`${API_BASE}${file.url}`}

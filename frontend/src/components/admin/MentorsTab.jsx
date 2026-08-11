@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { formatDate } from '../../utils/date';
 import api from '../../services/api';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -29,8 +30,7 @@ const MentorsTab = ({ mentors, loading, setActiveTab }) => {
     setExpandedStudents((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const formatDate = (d) =>
-    d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
+  // removed local formatDate
 
   if (!selectedMentor) {
     return (
@@ -57,7 +57,7 @@ const MentorsTab = ({ mentors, loading, setActiveTab }) => {
           </div>
         ) : (
           <div className="mentor-grid">
-            {mentors.map((mentor) => (
+            {mentors?.map((mentor) => (
               <motion.div
                 key={mentor._id}
                 className="mentor-card"
@@ -90,7 +90,7 @@ const MentorsTab = ({ mentors, loading, setActiveTab }) => {
 
                 {mentor.students && mentor.students.length > 0 && (
                   <div className="mentor-student-preview mt-3 flex flex-wrap gap-1.5">
-                    {mentor.students.slice(0, 3).map((s, i) => (
+                    {mentor.students?.slice(0, 3).map((s, i) => (
                       <span key={i} className="mentor-student-chip">
                         {s.name}
                       </span>
@@ -146,7 +146,7 @@ const MentorsTab = ({ mentors, loading, setActiveTab }) => {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {mentorStudents.map((item) => (
+          {mentorStudents?.map((item) => (
             <div key={item.internship._id} className="student-report-card bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-white/10 rounded-2xl p-5 hover:border-primary-500/30 transition-colors shadow-sm">
               <div
                 className="student-report-header flex justify-between items-center cursor-pointer"
@@ -196,7 +196,7 @@ const MentorsTab = ({ mentors, loading, setActiveTab }) => {
                         📅 This Week's Daily Records
                       </p>
                       <div className="weekly-dots flex gap-2">
-                        {item.weeklyReport.dailyStatus.map((day, i) => (
+                        {item.weeklyReport.dailyStatus?.map((day, i) => (
                           <div key={i} className="weekly-dot-container flex flex-col items-center gap-1">
                             <span className="weekly-dot-label text-[10px] uppercase text-slate-500 font-bold">{day.dayName}</span>
                             <div
@@ -243,7 +243,7 @@ const MentorsTab = ({ mentors, loading, setActiveTab }) => {
                         <p className="text-slate-500 text-sm">No assignments yet.</p>
                       ) : (
                         <div className="flex flex-col gap-2">
-                          {item.assignments.map((a) => (
+                          {item.assignments?.map((a) => (
                             <div key={a._id} className="report-assignment-item flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-900/30 rounded-lg">
                               <span className="report-assignment-title text-slate-800 dark:text-slate-200 font-medium text-sm">{a.title}</span>
                               <div className="flex items-center gap-3">

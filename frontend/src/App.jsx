@@ -3,6 +3,7 @@ import { Toaster } from 'react-hot-toast';
 import { useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
+import ErrorBoundary from './components/ErrorBoundary';
 import { PageLoader } from './components/LoadingSpinner';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -52,100 +53,102 @@ const App = () => {
         }}
       />
 
-      <Routes>
-        <Route element={<Layout />}>
-          {/* Home — role-based redirect */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            }
-          />
+      <ErrorBoundary>
+        <Routes>
+          <Route element={<Layout />}>
+            {/* Home — role-based redirect */}
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Home />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Mentor Dashboard */}
-          <Route
-            path="/mentor"
-            element={
-              <ProtectedRoute>
-                <MentorDashboard />
-              </ProtectedRoute>
-            }
-          />
+            {/* Mentor Dashboard */}
+            <Route
+              path="/mentor"
+              element={
+                <ProtectedRoute>
+                  <MentorDashboard />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Student Dashboard */}
-          <Route
-            path="/student"
-            element={
-              <ProtectedRoute>
-                <StudentDashboard />
-              </ProtectedRoute>
-            }
-          />
+            {/* Student Dashboard */}
+            <Route
+              path="/student"
+              element={
+                <ProtectedRoute>
+                  <StudentDashboard />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Admin Dashboard */}
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <AdminDashboard />
-              </ProtectedRoute>
-            }
-          />
+            {/* Admin Dashboard */}
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Profile Pages */}
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/profile/:id"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
+            {/* Profile Pages */}
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/:id"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Chat Page */}
-          <Route
-            path="/chat"
-            element={
-              <ProtectedRoute>
-                <GlobalChat />
-              </ProtectedRoute>
-            }
-          />
+            {/* Chat Page */}
+            <Route
+              path="/chat"
+              element={
+                <ProtectedRoute>
+                  <GlobalChat />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* ION Form Page */}
-          <Route
-            path="/ion-form"
-            element={
-              <ProtectedRoute>
-                <IonForm />
-              </ProtectedRoute>
-            }
-          />
+            {/* ION Form Page */}
+            <Route
+              path="/ion-form"
+              element={
+                <ProtectedRoute>
+                  <IonForm />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Public routes — redirect to home if already authenticated */}
-          <Route
-            path="/login"
-            element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
-          />
-          <Route
-            path="/signup"
-            element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />}
-          />
+            {/* Public routes — redirect to home if already authenticated */}
+            <Route
+              path="/login"
+              element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
+            />
+            <Route
+              path="/signup"
+              element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />}
+            />
 
-          {/* Catch-all redirect */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+            {/* Catch-all redirect */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </ErrorBoundary>
     </>
   );
 };

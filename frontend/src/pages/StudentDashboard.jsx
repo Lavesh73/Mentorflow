@@ -3,14 +3,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { formatDate } from '../utils/date';
 import ChatPanel from '../components/ChatPanel';
 import FileUpload from '../components/FileUpload';
 import Dock from '../components/Dock';
 import DailyRecordTab from '../components/DailyRecordTab';
 import NotificationsTab from '../components/NotificationsTab';
 import StudentAnalytics from '../components/StudentAnalytics';
+import KanbanBoard from '../components/KanbanBoard';
+import MeetingCalendar from '../components/MeetingCalendar';
 import { LightRays } from '../components/ui/light-rays';
 import { getLocation } from '../utils/getLocation';
+import jsPDF from 'jspdf';
 import './dashboard.css';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -60,7 +64,7 @@ const StudentDashboard = () => {
 
     if (window.location.hash) {
       const hashTab = window.location.hash.substring(1);
-      const validTabs = ['internship', 'records', 'assignments', 'chat', 'notices'];
+      const validTabs = ['internship', 'records', 'assignments', 'chat', 'notices', 'schedule'];
       if (validTabs.includes(hashTab)) {
         setActiveTab(hashTab);
         window.history.replaceState(null, '', window.location.pathname);
@@ -107,7 +111,52 @@ const StudentDashboard = () => {
     }
   };
 
-  const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
+  // Removed internal formatDate since we use the imported one
+
+  const generateCertificate = (internship) => {
+    const doc = new jsPDF('landscape');
+    
+    doc.setFillColor(248, 250, 252);
+    doc.rect(0, 0, 297, 210, 'F');
+    doc.setDrawColor(59, 130, 246);
+    doc.setLineWidth(4);
+    doc.rect(10, 10, 277, 190);
+    
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(40);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Certificate of Completion', 148.5, 60, null, null, 'center');
+    
+    doc.setFontSize(16);
+    doc.setTextColor(100, 116, 139);
+    doc.text('This is to certify that', 148.5, 85, null, null, 'center');
+    
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(30);
+    doc.setTextColor(59, 130, 246);
+    doc.text(user?.name || 'Student', 148.5, 105, null, null, 'center');
+    
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(16);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`has successfully completed the ${internship.durationDays}-day internship program`, 148.5, 125, null, null, 'center');
+    
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(20);
+    doc.setTextColor(15, 23, 42);
+    doc.text(internship.title, 148.5, 145, null, null, 'center');
+    
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(14);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Mentor: ${internship.mentor?.name || 'N/A'}`, 148.5, 160, null, null, 'center');
+    
+    const dateStr = formatDate(new Date(), { year: 'numeric', month: 'long', day: 'numeric' });
+    doc.setFontSize(12);
+    doc.text(`Awarded on ${dateStr}`, 148.5, 185, null, null, 'center');
+    
+    doc.save(`${user?.name || 'Student'}_Certificate.pdf`);
+  };
 
   return (
     <div className="dashboard relative min-h-screen">
@@ -155,7 +204,7 @@ const StudentDashboard = () => {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {internships.map((intern) => (
+                    {internships?.map((intern) => (
                       <motion.div
                         key={intern._id}
                         className={`bg-white dark:bg-slate-800/50 rounded-2xl border p-5 transition-all shadow-sm group cursor-pointer ${selectedInternship?._id === intern._id ? 'border-primary-500 shadow-primary-500/10' : 'border-slate-200 dark:border-white/10 hover:border-primary-500/30'}`}
@@ -192,6 +241,17 @@ const StudentDashboard = () => {
                           <span className="text-[10px] uppercase font-bold text-slate-400">to</span>
                           <span>{formatDate(intern.endDate)}</span>
                         </div>
+
+                        {intern.status === 'completed' && (
+                          <div className="mt-4">
+                            <button 
+                              onClick={(e) => { e.stopPropagation(); generateCertificate(intern); }}
+                              className="w-full py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg shadow-amber-500/30 transition-all text-sm flex justify-center items-center gap-2"
+                            >
+                              🏆 Generate Certificate
+                            </button>
+                          </div>
+                        )}
                       </motion.div>
                     ))}
                   </div>
@@ -219,7 +279,7 @@ const StudentDashboard = () => {
                         setSelectedInternship(found || null);
                       }}
                     >
-                      {internships.map((i) => (
+                      {internships?.map((i) => (
                         <option key={i._id} value={i._id}>{i.title} — Mentor: {i.mentor?.name}</option>
                       ))}
                     </select>
@@ -236,56 +296,16 @@ const StudentDashboard = () => {
                     <p>No assignments yet. Your mentor will assign tasks soon.</p>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-4">
-                    {assignments.map((a) => (
-                      <div key={a._id} className="bg-white dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex flex-col md:flex-row justify-between gap-4 shadow-sm">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h4 className="text-slate-900 dark:text-white font-bold text-lg m-0">{a.title}</h4>
-                            <span className={`meta-tag ${a.status}`}>{a.status}</span>
-                          </div>
-                          <p className="text-slate-600 dark:text-slate-300 text-sm mb-4 whitespace-pre-wrap">{a.description}</p>
-                          
-                          <div className="flex flex-wrap gap-4 text-xs text-slate-500 mb-4">
-                            {a.dueDate && <span>📅 Due: {formatDate(a.dueDate)}</span>}
-                            {a.submittedAt && <span className="text-green-600 dark:text-green-400">✓ Submitted: {formatDate(a.submittedAt)}</span>}
-                          </div>
-                          
-                          {a.files?.length > 0 && (
-                            <div className="pt-3 border-t border-slate-100 dark:border-white/10">
-                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Reference Files:</p>
-                              <div className="flex flex-wrap gap-2">
-                                {a.files.map((f, i) => (
-                                  <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-900 rounded-lg text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors border border-slate-200 dark:border-white/5" title={f.originalName || f.filename}>
-                                    📎 {f.originalName || f.filename}
-                                  </a>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex flex-col gap-2 min-w-[150px] justify-start md:items-end">
-                          {a.status === 'pending' || a.status === 'needs_revision' ? (
-                            <button className="w-full md:w-auto px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/25 transition-all text-sm" onClick={() => setShowSubmitModal(a)}>
-                              Submit Work
-                            </button>
-                          ) : null}
-                          
-                          {a.submission?.files?.length > 0 && (
-                            <div className="w-full bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-white/5 mt-2">
-                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Your Submission:</p>
-                              {a.submission.files.map((f, i) => (
-                                <a key={i} href={`${API_BASE}${f.path}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-slate-600 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400 transition-colors mb-1 truncate">
-                                  📎 {f.originalName || f.filename}
-                                </a>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <KanbanBoard 
+                    assignments={assignments} 
+                    onAssignmentUpdate={() => fetchAssignments(selectedInternship._id)}
+                    isMentor={false}
+                    onSelectAssignment={(a) => {
+                      if (a.status === 'pending' || a.status === 'needs_revision') {
+                        setShowSubmitModal(a);
+                      }
+                    }}
+                  />
                 )}
               </motion.div>
             )}
@@ -314,6 +334,19 @@ const StudentDashboard = () => {
             {activeTab === 'notices' && (
               <motion.div key="notices" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                 <NotificationsTab />
+              </motion.div>
+            )}
+
+            {/* ===== SCHEDULE TAB ===== */}
+            {activeTab === 'schedule' && (
+              <motion.div key="schedule" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                {!selectedInternship ? (
+                  <div className="empty-state">
+                    <p>Select an internship to view schedule.</p>
+                  </div>
+                ) : (
+                  <MeetingCalendar internshipId={selectedInternship._id} isMentor={false} />
+                )}
               </motion.div>
             )}
           </AnimatePresence>
